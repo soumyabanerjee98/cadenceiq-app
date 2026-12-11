@@ -1,5 +1,6 @@
 import 'package:cadenceiq/core/widgets/text_form_field.dart';
 import 'package:cadenceiq/store/store.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -25,9 +26,18 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   String email = '';
   String password = '';
   late AuthProvider auth;
+
+  @override
+  void dispose() {
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
@@ -41,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
         accessToken: accessToken,
         refreshToken: refreshToken,
       );
+      TextInput.finishAutofillContext();
       if (mounted) context.go(RoutePaths.dashboard);
     } else {
       AppSnackbar.show(
@@ -110,30 +121,51 @@ class _LoginScreenState extends State<LoginScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  CustomTextFormField(
-                    label: AppStrings.email,
-                    initialValue: email,
-                    onChanged: (value) => setState(() {
-                      email = value;
-                    }),
-                    prefixIcon: Icon(Icons.email_outlined),
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) => v == null || !v.contains('@')
-                        ? 'Enter a valid email'
-                        : null,
-                  ),
-                  CustomTextFormField(
-                    label: AppStrings.password,
-                    initialValue: password,
-                    onChanged: (value) => setState(() {
-                      password = value;
-                    }),
-                    prefixIcon: Icon(Icons.lock_outline),
-                    keyboardType: TextInputType.visiblePassword,
-                    validator: (v) => v == null || v.length < 6
-                        ? 'Password must be 6+ characters'
-                        : null,
-                    obsecureText: true,
+                  AutofillGroup(
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CustomTextFormField(
+                          label: AppStrings.email,
+                          initialValue: email,
+                          focusNode: _emailFocus,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) =>
+                              _passwordFocus.requestFocus(),
+                          autofillHints: const [
+                            AutofillHints.username,
+                            AutofillHints.email,
+                          ],
+                          autocorrect: false,
+                          onChanged: (value) => setState(() {
+                            email = value;
+                          }),
+                          prefixIcon: Icon(Icons.email_outlined),
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (v) => v == null || !v.contains('@')
+                              ? 'Enter a valid email'
+                              : null,
+                        ),
+                        CustomTextFormField(
+                          label: AppStrings.password,
+                          initialValue: password,
+                          focusNode: _passwordFocus,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _login(),
+                          autofillHints: const [AutofillHints.password],
+                          onChanged: (value) => setState(() {
+                            password = value;
+                          }),
+                          prefixIcon: Icon(Icons.lock_outline),
+                          keyboardType: TextInputType.visiblePassword,
+                          validator: (v) => v == null || v.length < 6
+                              ? 'Password must be 6+ characters'
+                              : null,
+                          obsecureText: true,
+                        ),
+                      ],
+                    ),
                   ),
                   Align(
                     alignment: Alignment.centerRight,

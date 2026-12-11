@@ -7,6 +7,7 @@ Future<void> showInsufficientCreditsSheet(
   BuildContext context,
   InsufficientCreditsError error,
 ) async {
+  FocusManager.instance.primaryFocus?.unfocus();
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,

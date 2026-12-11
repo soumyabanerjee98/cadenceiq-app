@@ -38,6 +38,9 @@ class CreateGoalScreen extends StatefulWidget {
 class _CreateGoalScreenState extends State<CreateGoalScreen> {
   late GoalProvider provider;
   final _formKey = GlobalKey<FormState>();
+  final _titleFocus = FocusNode();
+  final _maxDistanceFocus = FocusNode();
+  final _maxDurationFocus = FocusNode();
   String _title = '';
   DateTime? _startDate;
   DateTime? _endDate;
@@ -73,6 +76,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
 
   @override
   void dispose() {
+    _titleFocus.dispose();
+    _maxDistanceFocus.dispose();
+    _maxDurationFocus.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -87,6 +93,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
 
     if (isStart) {
       final initial = _startDate ?? todayOnly;
+      FocusManager.instance.primaryFocus?.unfocus();
       final picked = await showDatePicker(
         context: context,
         initialDate: initial.isBefore(todayOnly) ? todayOnly : initial,
@@ -113,6 +120,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
       final maxEnd = _addMonths(_startDate!, _maxPlanMonths);
       final initial = _endDate ?? minEnd;
 
+      FocusManager.instance.primaryFocus?.unfocus();
       final picked = await showDatePicker(
         context: context,
         initialDate: initial.isBefore(minEnd) ? minEnd : initial,
@@ -456,6 +464,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           label: "Title of goal",
           hintText: 'e.g. Gran Fondo 2026',
           initialValue: _title,
+          focusNode: _titleFocus,
+          textInputAction: TextInputAction.next,
+          onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
           onChanged: (value) {
             setState(() {
               _title = value;
@@ -567,6 +578,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           label: 'Max weekly distance (km)',
           hintText: 'e.g. 200',
           initialValue: '',
+          focusNode: _maxDistanceFocus,
+          textInputAction: TextInputAction.next,
+          onFieldSubmitted: (_) => _maxDurationFocus.requestFocus(),
           keyboardType: TextInputType.number,
           onChanged: (value) {
             setState(() {
@@ -583,6 +597,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           label: 'Max weekly duration (hours)',
           hintText: 'e.g. 10',
           initialValue: '',
+          focusNode: _maxDurationFocus,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _buildPlan(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (value) {
             setState(() {

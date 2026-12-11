@@ -41,6 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _callDeleteProfileBottomSheet() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
@@ -219,6 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showLanguagePicker(BuildContext context, SettingsProvider settings) {
+    FocusManager.instance.primaryFocus?.unfocus();
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(

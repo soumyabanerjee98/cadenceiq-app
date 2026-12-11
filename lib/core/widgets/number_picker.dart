@@ -55,6 +55,7 @@ class _CustomNumberPickerState extends State<CustomNumberPicker> {
   Future<void> _showPicker() async {
     int? temp = value;
 
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet(
       context: context,
       builder: (_) {

@@ -11,6 +11,11 @@ class CustomTextFormField extends StatefulWidget {
   final bool obsecureText;
   final int? maxLines;
   final String? hintText;
+  final TextInputAction? textInputAction;
+  final void Function(String)? onFieldSubmitted;
+  final FocusNode? focusNode;
+  final Iterable<String>? autofillHints;
+  final bool autocorrect;
   const CustomTextFormField({
     super.key,
     required this.label,
@@ -23,6 +28,11 @@ class CustomTextFormField extends StatefulWidget {
     this.maxLines,
     this.hintText,
     this.obsecureText = false,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.focusNode,
+    this.autofillHints,
+    this.autocorrect = true,
   });
 
   @override
@@ -57,7 +67,12 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: TextFormField(
         controller: _controller,
+        focusNode: widget.focusNode,
         onChanged: widget.onChanged,
+        onFieldSubmitted: widget.onFieldSubmitted,
+        textInputAction: widget.textInputAction,
+        autofillHints: widget.autofillHints,
+        autocorrect: widget.autocorrect,
         maxLines: widget.maxLines ?? 1,
         decoration: InputDecoration(
           labelText: widget.label,

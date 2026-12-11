@@ -25,8 +25,15 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _emailFocus = FocusNode();
   late AuthProvider auth;
   String email = '';
+
+  @override
+  void dispose() {
+    _emailFocus.dispose();
+    super.dispose();
+  }
 
   Future<void> _sendOtp() async {
     if (!_formKey.currentState!.validate()) return;
@@ -118,6 +125,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   CustomTextFormField(
                     label: AppStrings.email,
                     initialValue: email,
+                    focusNode: _emailFocus,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _sendOtp(),
+                    autofillHints: const [AutofillHints.email],
+                    autocorrect: false,
                     onChanged: (value) => setState(() {
                       email = value;
                     }),

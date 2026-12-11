@@ -28,6 +28,9 @@ class OTPField extends StatelessWidget {
 
     return Pinput(
       autofocus: true,
+      keyboardType: TextInputType.number,
+      autofillHints: const [AutofillHints.oneTimeCode],
+      textInputAction: TextInputAction.done,
       defaultPinTheme: defaultPinTheme,
       focusedPinTheme: focusedPinTheme,
       pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,

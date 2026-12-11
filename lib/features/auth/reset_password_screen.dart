@@ -39,9 +39,18 @@ class ResetPasswordScreen extends StatefulWidget {
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _passwordFocus = FocusNode();
+  final _confirmPasswordFocus = FocusNode();
   late AuthProvider auth;
   String password = '';
   String confirmPassword = '';
+
+  @override
+  void dispose() {
+    _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
+    super.dispose();
+  }
 
   Future<void> _resetPassword() async {
     if (!_formKey.currentState!.validate()) return;
@@ -139,31 +148,48 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  CustomTextFormField(
-                    label: AppStrings.newPassword,
-                    initialValue: password,
-                    onChanged: (value) => setState(() {
-                      password = value;
-                    }),
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    keyboardType: TextInputType.visiblePassword,
-                    validator: (v) => v == null || v.length < 6
-                        ? 'Password must be 6+ characters'
-                        : null,
-                    obsecureText: true,
-                  ),
-                  CustomTextFormField(
-                    label: AppStrings.confirmPassword,
-                    initialValue: confirmPassword,
-                    onChanged: (value) => setState(() {
-                      confirmPassword = value;
-                    }),
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    keyboardType: TextInputType.visiblePassword,
-                    validator: (v) => v == null || v != password
-                        ? 'Passwords do not match'
-                        : null,
-                    obsecureText: true,
+                  AutofillGroup(
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CustomTextFormField(
+                          label: AppStrings.newPassword,
+                          initialValue: password,
+                          focusNode: _passwordFocus,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) =>
+                              _confirmPasswordFocus.requestFocus(),
+                          autofillHints: const [AutofillHints.newPassword],
+                          onChanged: (value) => setState(() {
+                            password = value;
+                          }),
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          keyboardType: TextInputType.visiblePassword,
+                          validator: (v) => v == null || v.length < 6
+                              ? 'Password must be 6+ characters'
+                              : null,
+                          obsecureText: true,
+                        ),
+                        CustomTextFormField(
+                          label: AppStrings.confirmPassword,
+                          initialValue: confirmPassword,
+                          focusNode: _confirmPasswordFocus,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _resetPassword(),
+                          autofillHints: const [AutofillHints.newPassword],
+                          onChanged: (value) => setState(() {
+                            confirmPassword = value;
+                          }),
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          keyboardType: TextInputType.visiblePassword,
+                          validator: (v) => v == null || v != password
+                              ? 'Passwords do not match'
+                              : null,
+                          obsecureText: true,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 24),
                   PrimaryButton(

@@ -91,6 +91,7 @@ class MediaPicker {
   }
 
   static Future<File?> showImagePicker(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     return await showModalBottomSheet<File>(
       context: context,
       showDragHandle: true,
