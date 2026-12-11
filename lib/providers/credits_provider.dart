@@ -121,16 +121,23 @@ class CreditsProvider extends ChangeNotifier {
         return false;
       }
       final checkoutUrl = res.response['checkoutUrl'] as String?;
-      if (checkoutUrl == null || checkoutUrl.isEmpty) {
+      final testMode = res.response['testMode'] as bool? ?? false;
+      bool success = false;
+      if (testMode == true) {
+        success = true;
+      } else {
+        if (checkoutUrl == null || checkoutUrl.isEmpty) {
         _errorMessage = 'Invalid checkout URL';
-        return false;
+          return false;
+        }
+        final link = await FlutterWebAuth2.authenticate(
+          url: checkoutUrl,
+          callbackUrlScheme: Platform.isAndroid ? 'cadenceiq' : 'https',
+        );
+        final uri = Uri.parse(link);
+        success = uri.queryParameters['success'] != 'false';
       }
-      final link = await FlutterWebAuth2.authenticate(
-        url: checkoutUrl,
-        callbackUrlScheme: Platform.isAndroid ? 'cadenceiq' : 'https',
-      );
-      final uri = Uri.parse(link);
-      final success = uri.queryParameters['success'] != 'false';
+      
       if (success) {
         await pollBalanceAfterCheckout();
       }

@@ -64,7 +64,7 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                widget.success ? 'Payment processing' : 'Checkout cancelled',
+                widget.success ? 'Payment successful!' : 'Checkout cancelled',
                 style: Theme.of(context).textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
