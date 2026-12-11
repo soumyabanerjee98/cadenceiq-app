@@ -1,6 +1,7 @@
 import 'package:cadenceiq/core/constants/goal_values.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/models/activity.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum ExperienceLevel { beginner, intermediate, advanced, elite }
@@ -111,7 +112,14 @@ Color planColor(PlanType type) {
   }
 }
 
-IconData planIcon(PlanType type) {
+IconData sportIcon(TrainingSport? sport) {
+  return sport?.icon ?? Icons.directions_bike;
+}
+
+IconData planIcon(PlanType type, {TrainingSport? sport}) {
+  if (sport != null && type != PlanType.rest) {
+    return sport.icon;
+  }
   switch (type) {
     case PlanType.rest:
       return Icons.hotel;
@@ -146,6 +154,7 @@ class PrePlan {
     required this.targetDistance,
     required this.targetDuration,
     required this.instructions,
+    this.sport,
   });
 
   final DateTime date;
@@ -153,9 +162,10 @@ class PrePlan {
   final String title;
   final String description;
   final num targetLoad;
-  final int targetDistance; // km
-  final Duration targetDuration; // minutes
+  final int targetDistance;
+  final Duration targetDuration;
   final String instructions;
+  final TrainingSport? sport;
 
   factory PrePlan.fromJson(Map<String, dynamic> json) {
     return PrePlan(
@@ -167,6 +177,7 @@ class PrePlan {
       targetDistance: json['targetDistance'],
       targetDuration: Duration(minutes: json['targetDuration']),
       instructions: json['instructions'],
+      sport: TrainingSport.tryFromApiValue(json['sport'] as String?),
     );
   }
 
@@ -180,6 +191,7 @@ class PrePlan {
       "targetDistance": targetDistance,
       "targetDuration": targetDuration.inMinutes,
       "instructions": instructions,
+      "sport": sport?.apiValue,
     };
   }
 }
@@ -196,6 +208,7 @@ class TrainingTarget {
     required this.goalConfidence,
     required this.goalReason,
     required this.plan,
+    this.selectedSports = const [TrainingSport.cycling],
   });
   final num currentLoad;
   final num targetLoad;
@@ -207,6 +220,7 @@ class TrainingTarget {
   final int goalConfidence;
   final String goalReason;
   final List<PrePlan> plan;
+  final List<TrainingSport> selectedSports;
 
   factory TrainingTarget.fromJson(Map<String, dynamic> json) {
     return TrainingTarget(
@@ -220,6 +234,9 @@ class TrainingTarget {
       goalConfidence: json["goalSummary"]["confidence"],
       goalReason: json["goalSummary"]["reason"],
       plan: (json["plan"] as List).map((e) => PrePlan.fromJson(e)).toList(),
+      selectedSports: selectedSportsFromJson(
+        json['selectedSports'] as List<dynamic>?,
+      ),
     );
   }
 
@@ -231,6 +248,7 @@ class TrainingTarget {
       "fatigue": fatigue,
       "fitness": fitness,
       "readiness": readiness,
+      "selectedSports": selectedSportsToJson(selectedSports),
       "plan": plan.map((e) => e.toJson()).toList(),
       "goalSummary": {
         "difficulty": goalDifficulty,
@@ -270,6 +288,7 @@ class Plan {
     this.completedAt,
     required this.actualLoad,
     required this.createdAt,
+    this.sport,
   });
 
   final String id;
@@ -279,13 +298,14 @@ class Plan {
   final String description;
   final String? instructions;
   final num targetLoad;
-  final num targetDistance; // km
-  final Duration targetDuration; // minutes
+  final num targetDistance;
+  final Duration targetDuration;
   final bool completed;
   final DailyInsight? insight;
   final DateTime? completedAt;
   final num? actualLoad;
   final DateTime createdAt;
+  final TrainingSport? sport;
 
   factory Plan.fromJson(Map<String, dynamic> json) {
     return Plan(
@@ -307,6 +327,7 @@ class Plan {
           : null,
       actualLoad: json["actualLoad"],
       createdAt: DateTime.parse(json["createdAt"]),
+      sport: TrainingSport.tryFromApiValue(json['sport'] as String?),
     );
   }
 }
@@ -358,6 +379,7 @@ class Goal {
     required this.completion,
     this.plans = const [],
     this.activities = const [],
+    this.selectedSports = const [TrainingSport.cycling],
   });
 
   final String id;
@@ -383,6 +405,7 @@ class Goal {
   final List<Plan> plans;
   final List<Activity> activities;
   final num completion;
+  final List<TrainingSport> selectedSports;
 
   factory Goal.fromJson(Map<String, dynamic> json) {
     return Goal(
@@ -413,6 +436,9 @@ class Goal {
       activities: (json["activities"] as List)
           .map((e) => Activity.fromJson(e))
           .toList(),
+      selectedSports: selectedSportsFromJson(
+        json['selectedSports'] as List<dynamic>?,
+      ),
     );
   }
 

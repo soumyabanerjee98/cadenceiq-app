@@ -1,5 +1,6 @@
 import 'package:cadenceiq/core/navigation/app_router.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/services/repo/auth_repo.dart';
 import 'package:cadenceiq/store/store.dart';
@@ -51,6 +52,8 @@ class DashboardProvider extends ChangeNotifier {
       final userProfile = UserProfile.fromJson(res.response);
       await LocalStorage.setUserProfileId(userProfile.id);
       user = userProfile;
+      final ctx = rootNavigatorKey.currentContext;
+      ctx?.read<CreditsProvider>().setBalance(userProfile.aiCreditBalance);
     }
   }
 }

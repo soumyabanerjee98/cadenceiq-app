@@ -2,11 +2,16 @@ import 'dart:async';
 
 import 'package:cadenceiq/core/constants/api_url.dart';
 import 'package:cadenceiq/core/network/api_interceptor.dart';
+import 'package:cadenceiq/models/ai_credits.dart';
 import 'package:dio/dio.dart';
 
 class ServerError {
-  const ServerError({required this.errorMessage});
+  const ServerError({
+    required this.errorMessage,
+    this.insufficientCredits,
+  });
   final String errorMessage;
+  final InsufficientCreditsError? insufficientCredits;
 }
 
 class ApiResponse {
@@ -19,6 +24,9 @@ class ApiResponse {
     required this.response,
     this.error,
   });
+
+  InsufficientCreditsError? get insufficientCredits =>
+      error?.insufficientCredits;
 }
 
 class DioClient {
@@ -170,6 +178,26 @@ class DioClient {
       data: data,
       queryParameters: query,
       options: options,
+    );
+  }
+
+  ApiResponse toApiResponse(DioException dioErr) {
+    InsufficientCreditsError? creditsError;
+    if (dioErr.response?.statusCode == 402) {
+      creditsError = InsufficientCreditsError.tryParse(
+        DioExceptionLike(
+          statusCode: dioErr.response?.statusCode,
+          data: dioErr.response?.data,
+        ),
+      );
+    }
+    return ApiResponse(
+      statusCode: dioErr.response?.statusCode,
+      response: null,
+      error: ServerError(
+        errorMessage: extractError(dioErr),
+        insufficientCredits: creditsError,
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:cadenceiq/core/constants/api_url.dart';
 import 'package:cadenceiq/core/network/dio.dart';
 import 'package:cadenceiq/models/activity.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:dio/dio.dart';
 
 class ActivityRepository {
@@ -13,6 +14,7 @@ class ActivityRepository {
     String? toDate,
     String? search,
     TrainingZone? zone,
+    TrainingSport? sport,
   }) async {
     try {
       final Map<String, String> query = {
@@ -28,6 +30,9 @@ class ActivityRepository {
       }
       if (zone != null) {
         query['zone'] = zone.name;
+      }
+      if (sport != null) {
+        query['sport'] = sport.apiValue;
       }
       final res = await dio.get(ApiUrl.activities, query: query);
       return ApiResponse(statusCode: res.statusCode, response: res.data);

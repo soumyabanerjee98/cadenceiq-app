@@ -1,4 +1,5 @@
 import 'package:cadenceiq/features/auth/otp_screen.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:intl/intl.dart';
 
 abstract final class Formatters {
@@ -23,6 +24,13 @@ abstract final class Formatters {
       return '${m}m';
     }
     return '${s}s';
+  }
+
+  static String formatPlanDistance(TrainingSport? sport, num value) {
+    if (sport == TrainingSport.swimming) {
+      return '${value.round()} m';
+    }
+    return '${value.round()} km';
   }
 
   static String distanceKm(double km, {bool imperial = false}) {

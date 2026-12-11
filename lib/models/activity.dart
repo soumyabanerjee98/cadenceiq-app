@@ -1,3 +1,5 @@
+import 'package:cadenceiq/models/sport.dart';
+
 enum TrainingZone { z1, z2, z3, z4, z5 }
 
 class ActivitySplit {
@@ -53,6 +55,7 @@ class Activity {
     this.calories = 0,
     this.avgPower,
     this.splits = const [],
+    this.sport = TrainingSport.cycling,
   });
 
   final String id;
@@ -70,6 +73,7 @@ class Activity {
   final int calories;
   final num? avgPower;
   final List<ActivitySplit> splits;
+  final TrainingSport sport;
 
   String get zoneLabel => switch (zone) {
     TrainingZone.z1 => 'Z1 Recovery',
@@ -98,6 +102,9 @@ class Activity {
       splits: (json["splits"] as List)
           .map((e) => ActivitySplit.fromJson(e))
           .toList(),
+      sport:
+          TrainingSport.tryFromApiValue(json['sport'] as String?) ??
+          TrainingSport.cycling,
     );
   }
 
@@ -110,6 +117,7 @@ class Activity {
       "movingTime": duration.inSeconds,
       "trainingLoad": trainingLoad,
       "zone": zone.name,
+      "sport": sport.apiValue,
       "map": map,
       "elevationGain": elevationM,
       "avgSpeed": avgSpeedKmh / 3.6,
@@ -128,12 +136,14 @@ class StravaActivity {
     required this.name,
     required this.distance,
     required this.date,
+    this.sport,
   });
 
   final String id;
   final String name;
   final num distance;
   final DateTime date;
+  final TrainingSport? sport;
 
   factory StravaActivity.fromJson(Map<String, dynamic> json) {
     return StravaActivity(
@@ -141,6 +151,7 @@ class StravaActivity {
       name: json["name"],
       distance: json["distance"],
       date: DateTime.parse(json["date"]),
+      sport: TrainingSport.tryFromApiValue(json['sport'] as String?),
     );
   }
 
@@ -150,6 +161,7 @@ class StravaActivity {
       "name": name,
       "distance": distance,
       "date": date.toString(),
+      "sport": sport?.apiValue,
     };
   }
 }

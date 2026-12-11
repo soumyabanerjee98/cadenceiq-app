@@ -8,6 +8,8 @@ import 'package:cadenceiq/core/widgets/goal_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
 import 'package:cadenceiq/features/goals/create_goal_screen.dart';
 import 'package:cadenceiq/features/goals/goal_detail_screen.dart';
+import 'package:cadenceiq/core/widgets/athlete_experience_card.dart';
+import 'package:cadenceiq/models/athlete_experience.dart';
 import 'package:cadenceiq/services/repo/activity_repo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +30,19 @@ class _GoalsScreenState extends State<GoalsScreen>
   late GoalProvider goal;
   late TabController _tabController;
   bool loading = false;
+  AthleteExperience? _experience;
   final ActivityRepository _repository = ActivityRepository();
+
+  Future<void> _loadExperience() async {
+    final res = await _repository.fetchExperienceLevel();
+    if (res.response != null && mounted) {
+      setState(() {
+        _experience = AthleteExperience.fromJson(
+          res.response as Map<String, dynamic>,
+        );
+      });
+    }
+  }
 
   Future<void> _navigateToGoal() async {
     setState(() {
@@ -39,15 +53,12 @@ class _GoalsScreenState extends State<GoalsScreen>
       loading = false;
     });
     if (res.response != null) {
-      final Map<String, ExperienceLevel> record = {
-        'beginner': ExperienceLevel.beginner,
-        'intermediate': ExperienceLevel.intermediate,
-        'advanced': ExperienceLevel.advanced,
-        'elite': ExperienceLevel.elite,
-      };
-      final ExperienceLevel? level = record[res.response['level']];
-      if (level != null) {
-        if (!mounted) return;
+      final experience = AthleteExperience.fromJson(
+        res.response as Map<String, dynamic>,
+      );
+      final level = experience.level;
+      if (mounted) {
+        setState(() => _experience = experience);
         context.push(
           RoutePaths.createGoal,
           extra: CreateGoalScreenArgs(experienceLevel: level),
@@ -68,6 +79,7 @@ class _GoalsScreenState extends State<GoalsScreen>
     super.initState();
     goal = context.read<GoalProvider>();
     _tabController = TabController(length: 2, vsync: this);
+    _loadExperience();
   }
 
   @override
@@ -120,7 +132,7 @@ class _GoalsScreenState extends State<GoalsScreen>
         body: TabBarView(
           controller: _tabController,
           children: [
-            _GoalDetails(goal: goal.activeGoal),
+            _GoalDetails(goal: goal.activeGoal, experience: _experience),
             _GoalList(goals: goal.pastGoals, padding: padding),
           ],
         ),
@@ -139,18 +151,37 @@ class _GoalsScreenState extends State<GoalsScreen>
 
 class _GoalDetails extends StatelessWidget {
   final Goal? goal;
-  const _GoalDetails({required this.goal});
+  final AthleteExperience? experience;
+  const _GoalDetails({required this.goal, this.experience});
 
   @override
   Widget build(BuildContext context) {
     if (goal == null) {
-      return const EmptyStateWidget(
-        title: 'No active goal',
-        message: 'No active goal. Create one to get started!',
-        icon: Icons.flag_outlined,
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (experience != null) ...[
+            AthleteExperienceCard(experience: experience!),
+            const SizedBox(height: 16),
+          ],
+          const EmptyStateWidget(
+            title: 'No active goal',
+            message: 'No active goal. Create one to get started!',
+            icon: Icons.flag_outlined,
+          ),
+        ],
       );
     }
-    return GoalDetails(goal: goal!);
+    return ListView(
+      children: [
+        if (experience != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: AthleteExperienceCard(experience: experience!, compact: true),
+          ),
+        GoalDetails(goal: goal!),
+      ],
+    );
   }
 }
 

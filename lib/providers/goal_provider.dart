@@ -1,10 +1,14 @@
 import 'package:cadenceiq/core/navigation/app_router.dart';
+import 'package:cadenceiq/core/network/dio.dart';
 import 'package:cadenceiq/models/goal_summary.dart';
+import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/services/repo/goal_repo.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:cadenceiq/models/goal.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:collection/collection.dart';
 import 'package:provider/provider.dart';
 
@@ -19,6 +23,7 @@ class GoalProvider extends ChangeNotifier {
   bool _isPlanInsightLoading = false;
   bool _isDailyInsightLoading = false;
   String? _errorMessage;
+  InsufficientCreditsError? _insufficientCredits;
   TrainingTarget? _target;
   PlanInsight? _insight;
   Goal? _active;
@@ -29,6 +34,7 @@ class GoalProvider extends ChangeNotifier {
   bool get isPlanInsightLoading => _isPlanInsightLoading;
   bool get isDailyInsightLoading => _isDailyInsightLoading;
   String? get errorMessage => _errorMessage;
+  InsufficientCreditsError? get insufficientCredits => _insufficientCredits;
   Goal? get activeGoal => _active;
   TrainingTarget? get target => _target;
   PlanInsight? get insight => _insight;
@@ -36,6 +42,23 @@ class GoalProvider extends ChangeNotifier {
 
   Goal? getById(String id) => (_active != null ? [_active, ..._past] : _past)
       .firstWhereOrNull((e) => e?.id == id);
+
+  void _applyPaidAiResponse(Map<String, dynamic>? data) {
+    if (data == null) return;
+    rootNavigatorKey.currentContext
+        ?.read<CreditsProvider>()
+        .applyBalanceFromResponse(data);
+  }
+
+  void _handleApiFailure(ApiResponse res) {
+    _errorMessage = res.error?.errorMessage;
+    _insufficientCredits = res.insufficientCredits;
+    if (_insufficientCredits != null) {
+      rootNavigatorKey.currentContext
+          ?.read<CreditsProvider>()
+          .handleApiResponse(res);
+    }
+  }
 
   Future<void> load() async {
     await getCurrentGoal();
@@ -54,6 +77,7 @@ class GoalProvider extends ChangeNotifier {
     _isPlanInsightLoading = false;
     _isDailyInsightLoading = false;
     _errorMessage = null;
+    _insufficientCredits = null;
     _active = null;
     _target = null;
     _insight = null;
@@ -71,6 +95,7 @@ class GoalProvider extends ChangeNotifier {
     Weekday? preferredLongRideDay,
     required List<Weekday> preferredTrainingDays,
     required List<PlanType> preferredSessionTypes,
+    required List<TrainingSport> selectedSports,
     String? notes,
   }) async {
     _isGenerating = false;
@@ -90,6 +115,7 @@ class GoalProvider extends ChangeNotifier {
         preferredLongRideDay: preferredLongRideDay,
         preferredTrainingDays: preferredTrainingDays,
         preferredSessionTypes: preferredSessionTypes,
+        selectedSports: selectedSports,
         notes: notes,
       );
       if (res.response != null) {
@@ -157,16 +183,18 @@ class GoalProvider extends ChangeNotifier {
   Future<bool> buildPlanInsight() async {
     _isPlanInsightLoading = false;
     _errorMessage = null;
+    _insufficientCredits = null;
     notifyListeners();
     try {
       _isPlanInsightLoading = true;
       final res = await _repository.buildPlanInsight(target: _target!);
       if (res.response != null) {
         _insight = PlanInsight.fromJson(res.response);
+        _applyPaidAiResponse(res.response as Map<String, dynamic>?);
         notifyListeners();
         return true;
       } else {
-        _errorMessage = res.error?.errorMessage;
+        _handleApiFailure(res);
         notifyListeners();
         return false;
       }
@@ -241,16 +269,18 @@ class GoalProvider extends ChangeNotifier {
 
   Future<bool> generateDailyInsight(DateTime date) async {
     _isDailyInsightLoading = false;
+    _insufficientCredits = null;
     notifyListeners();
     try {
       _isDailyInsightLoading = true;
       final res = await _repository.generateDailyInsight(date: date);
       if (res.response != null) {
+        _applyPaidAiResponse(res.response as Map<String, dynamic>?);
         await load();
         notifyListeners();
         return true;
       } else {
-        _errorMessage = res.error?.errorMessage;
+        _handleApiFailure(res);
         notifyListeners();
         return false;
       }
@@ -278,13 +308,20 @@ class GoalProvider extends ChangeNotifier {
   }
 
   Future<bool> getAISummary(String summaryId) async {
+    _insufficientCredits = null;
     try {
       final res = await _repository.getAISummary(summaryId: summaryId);
       if (res.response != null) {
+        _applyPaidAiResponse(res.response as Map<String, dynamic>?);
+        notifyListeners();
         return true;
       }
+      _handleApiFailure(res);
+      notifyListeners();
       return false;
     } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
       return false;
     }
   }

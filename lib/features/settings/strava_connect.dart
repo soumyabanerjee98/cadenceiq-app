@@ -131,7 +131,7 @@ class _StravaConnectState extends State<StravaConnect> {
             Text.rich(
               TextSpan(
                 text:
-                    "Connect your Strava account to automatically sync your cycling activities with ",
+                    "Connect your Strava account to automatically sync your rides, runs, and swims with ",
                 children: [
                   TextSpan(
                     text: "CadenceIQ",
@@ -142,7 +142,7 @@ class _StravaConnectState extends State<StravaConnect> {
                   ),
                   TextSpan(
                     text:
-                        ".\n\nYour rides, distance, duration, heart rate, elevation, and other performance metrics are securely imported to generate personalized training insights, track progress toward your goals, and help you train smarter. You stay in control and can sync new activities whenever you choose.",
+                        ".\n\nSupported Strava activities are imported with sport tagging. Unsupported activity types are skipped during sync. You stay in control and can sync new activities whenever you choose.",
                   ),
                 ],
               ),

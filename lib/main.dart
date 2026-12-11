@@ -12,6 +12,7 @@ import 'package:cadenceiq/core/theme/app_theme.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
 
@@ -41,6 +42,7 @@ class CadenceIQApp extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider(create: (_) => SettingsProvider()),
           ChangeNotifierProvider(create: (_) => DashboardProvider()),
+          ChangeNotifierProvider(create: (_) => CreditsProvider()),
           ChangeNotifierProvider(create: (_) => ActivityProvider()),
           ChangeNotifierProvider(create: (_) => GoalProvider()),
         ],

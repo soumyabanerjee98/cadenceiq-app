@@ -225,6 +225,18 @@ class _InfoCard extends StatelessWidget {
                 _InfoChip(icon: Icons.leaderboard, label: goal.experienceLabel),
               ],
             ),
+            if (goal.selectedSports.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: goal.selectedSports
+                    .map(
+                      (s) => _InfoChip(icon: s.icon, label: s.label),
+                    )
+                    .toList(),
+              ),
+            ],
             const SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -445,7 +457,10 @@ class _SessionTileState extends State<_SessionTile>
                 padding: const EdgeInsets.only(top: 8.0, right: 8.0),
                 child: CircleAvatar(
                   backgroundColor: _statusColor.withValues(alpha: .12),
-                  child: Icon(planIcon(widget.plan.type), color: _statusColor),
+                  child: Icon(
+                    planIcon(widget.plan.type, sport: widget.plan.sport),
+                    color: _statusColor,
+                  ),
                 ),
               ),
               Positioned(top: 0, right: 0, child: _completinMarker),
@@ -492,7 +507,7 @@ class _SessionTileState extends State<_SessionTile>
                 Text(
                   "${Formatters.shortDate(widget.plan.date)} • "
                   "${Formatters.duration(widget.plan.targetDuration)} • "
-                  "${widget.plan.targetDistance} km",
+                  "${Formatters.formatPlanDistance(widget.plan.sport, widget.plan.targetDistance)}",
                 )
               else
                 Text(Formatters.shortDate(widget.plan.date)),

@@ -35,4 +35,10 @@ abstract final class ApiUrl {
   // settings
   static const connectStrava = '/strava/connect';
   static const disconnectStrava = '/strava/disconnect';
+
+  // credits
+  static const creditsPacks = '/credits/packs';
+  static const creditsBalance = '/credits/balance';
+  static const creditsPurchases = '/credits/purchases';
+  static const creditsCheckout = '/credits/checkout';
 }

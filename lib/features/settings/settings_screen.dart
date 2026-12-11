@@ -12,6 +12,7 @@ import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -63,6 +64,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final profile = context.watch<DashboardProvider>();
+    final credits = context.watch<CreditsProvider>();
     final auth = context.watch<AuthProvider>();
     final padding = Responsive.horizontalPadding(context);
 
@@ -83,6 +85,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: 'Profile',
             subtitle: 'View and edit your profile',
             onTap: () => context.push(RoutePaths.profile),
+          ),
+          _SettingsTile(
+            icon: Icons.auto_awesome,
+            title: 'AI Credits',
+            subtitle: '${credits.balance} credits available',
+            onTap: () => context.push(RoutePaths.credits),
           ),
           // const SizedBox(height: 16),
           // _SectionHeader(title: 'Notifications'),

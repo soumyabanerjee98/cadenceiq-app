@@ -1,5 +1,9 @@
 import 'dart:math';
+import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
+import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
+import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/core/widgets/ai_insight_card.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';
 import 'package:cadenceiq/models/activity.dart';
@@ -14,6 +18,8 @@ import 'package:cadenceiq/features/goals/create_goal_screen.dart';
 import 'package:cadenceiq/models/goal.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
+import 'package:cadenceiq/core/widgets/athlete_experience_card.dart';
+import 'package:cadenceiq/models/athlete_experience.dart';
 import 'package:cadenceiq/services/repo/activity_repo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -43,7 +49,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late final String tagline;
   final _random = Random();
   bool loading = false;
+  AthleteExperience? _experience;
   final ActivityRepository _repository = ActivityRepository();
+
+  Future<void> _loadExperience() async {
+    final res = await _repository.fetchExperienceLevel();
+    if (res.response != null && mounted) {
+      setState(() {
+        _experience = AthleteExperience.fromJson(
+          res.response as Map<String, dynamic>,
+        );
+      });
+    }
+  }
 
   String getRandomGoalTagline() {
     return AppStrings.goalTaglines[_random.nextInt(
@@ -60,18 +78,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       loading = false;
     });
     if (res.response != null) {
-      final Map<String, ExperienceLevel> record = {
-        'beginner': ExperienceLevel.beginner,
-        'intermediate': ExperienceLevel.intermediate,
-        'advanced': ExperienceLevel.advanced,
-        'elite': ExperienceLevel.elite,
-      };
-      final ExperienceLevel? level = record[res.response['level']];
-      if (level != null) {
-        if (!mounted) return;
+      final experience = AthleteExperience.fromJson(
+        res.response as Map<String, dynamic>,
+      );
+      if (mounted) {
+        setState(() => _experience = experience);
         context.push(
           RoutePaths.createGoal,
-          extra: CreateGoalScreenArgs(experienceLevel: level),
+          extra: CreateGoalScreenArgs(experienceLevel: experience.level),
         );
       }
       return;
@@ -92,6 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     tagline = getRandomGoalTagline();
     super.initState();
     dashboard.refresh(hardRefresh: true);
+    _loadExperience();
   }
 
   @override
@@ -99,6 +114,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     dashboard = context.watch<DashboardProvider>();
     goal = context.watch<GoalProvider>();
     final settings = context.watch<SettingsProvider>();
+    final credits = context.watch<CreditsProvider>();
     final padding = Responsive.horizontalPadding(context);
     final user = dashboard.user;
     final Plan? session = goal.activeGoal?.plans.firstWhereOrNull(
@@ -140,6 +156,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => context.push(RoutePaths.credits),
+                    child: Text(
+                      '${credits.balance} credits',
+                      style: TextStyle(
+                        color: AppColors.ai,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   GestureDetector(
@@ -207,6 +233,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     action: () => context.push(RoutePaths.connectStrava),
                     actionText: "Connect",
                   ),
+                if (_experience != null && goal.activeGoal == null) ...[
+                  AthleteExperienceCard(
+                    experience: _experience!,
+                    compact: true,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final isWide = constraints.maxWidth > 500;
@@ -339,8 +372,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           ),
                                         ),
                                         child: Icon(
-                                          planIcon(session.type),
-                                          color: planColor(session.type),
+                                          planIcon(
+                                            session.type,
+                                            sport: session.sport,
+                                          ),
+                                          color:
+                                              session.sport?.accentColor ??
+                                              planColor(session.type),
                                         ),
                                       ),
                                       const SizedBox(width: 16),
@@ -458,29 +496,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     if (todayActivities.isNotEmpty &&
                         session.type != PlanType.rest)
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AiActionButton(
                             loading: goal.isDailyInsightLoading,
-                            onPressed: () async {
-                              final success = await goal.generateDailyInsight(
-                                session.date,
-                              );
-                              if (!context.mounted) return;
-                              if (!success) {
-                                AppSnackbar.show(
-                                  context,
-                                  message:
-                                      goal.errorMessage ??
-                                      'Failed to generate daily insight.',
-                                  status: SnackbarStatus.error,
-                                );
-                              }
-                            },
+                            onPressed: goal.isDailyInsightLoading
+                                ? null
+                                : () async {
+                                    final success =
+                                        await goal.generateDailyInsight(
+                                      session.date,
+                                    );
+                                    if (!context.mounted) return;
+                                    if (!success) {
+                                      final insufficient =
+                                          goal.insufficientCredits;
+                                      if (insufficient != null) {
+                                        await showInsufficientCreditsSheet(
+                                          context,
+                                          insufficient,
+                                        );
+                                        return;
+                                      }
+                                      AppSnackbar.show(
+                                        context,
+                                        message:
+                                            goal.errorMessage ??
+                                            'Failed to generate daily insight.',
+                                        status: SnackbarStatus.error,
+                                      );
+                                    }
+                                  },
                             label: session.insight != null
                                 ? "Re-generate Daily Insight"
                                 : "Generate Daily Insight",
                           ),
+                          const AiCreditHint(cost: AiCreditCosts.dailyInsight),
                         ],
                       ),
                   ],

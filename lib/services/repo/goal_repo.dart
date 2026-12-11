@@ -1,6 +1,7 @@
 import 'package:cadenceiq/core/constants/api_url.dart';
 import 'package:cadenceiq/core/network/dio.dart';
 import 'package:cadenceiq/models/goal.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:dio/dio.dart';
 
 class GoalRepository {
@@ -17,6 +18,7 @@ class GoalRepository {
     Weekday? preferredLongRideDay,
     required List<Weekday> preferredTrainingDays,
     required List<PlanType> preferredSessionTypes,
+    required List<TrainingSport> selectedSports,
     String? notes,
   }) async {
     try {
@@ -25,6 +27,7 @@ class GoalRepository {
         "endDate": endDate.toIso8601String().split("T")[0],
         "experienceLevel": level.name,
         "goal": goal.apiValue,
+        "selectedSports": selectedSportsToJson(selectedSports),
         "preferredTrainingDays":
             preferredTrainingDays.map((d) => d.apiValue).toList(),
         "preferredSessionTypes":
@@ -49,11 +52,7 @@ class GoalRepository {
       final res = await dio.post(ApiUrl.buildPlan, data: payload);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -63,11 +62,7 @@ class GoalRepository {
       final res = await dio.post(ApiUrl.buildPlanInsight, data: payload);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -91,11 +86,7 @@ class GoalRepository {
       final res = await dio.post(ApiUrl.createGoal, data: payload);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -104,11 +95,7 @@ class GoalRepository {
       final res = await dio.get(ApiUrl.getCurrentGoal);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -117,11 +104,7 @@ class GoalRepository {
       final res = await dio.delete(ApiUrl.getCurrentGoal);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -130,11 +113,7 @@ class GoalRepository {
       final res = await dio.get(ApiUrl.getPastGoals);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -146,11 +125,7 @@ class GoalRepository {
       final res = await dio.post(ApiUrl.generateDailyInsight, data: payload);
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -159,11 +134,7 @@ class GoalRepository {
       final res = await dio.get('${ApiUrl.getSummary}/$goalId');
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 
@@ -172,11 +143,7 @@ class GoalRepository {
       final res = await dio.get('${ApiUrl.getAISummary}/$summaryId');
       return ApiResponse(statusCode: res.statusCode, response: res.data);
     } on DioException catch (dioErr) {
-      return ApiResponse(
-        statusCode: dioErr.response?.statusCode,
-        response: null,
-        error: ServerError(errorMessage: dio.extractError(dioErr)),
-      );
+      return dio.toApiResponse(dioErr);
     }
   }
 }

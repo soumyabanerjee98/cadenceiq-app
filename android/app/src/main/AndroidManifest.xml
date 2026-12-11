@@ -38,6 +38,16 @@
                     android:scheme="cadenceiq"
                     android:host="oauth"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+
+                <data
+                    android:scheme="cadenceiq"
+                    android:host="credits-result"/>
+            </intent-filter>
         </activity>
         <activity
           android:name="com.linusu.flutter_web_auth_2.CallbackActivity"

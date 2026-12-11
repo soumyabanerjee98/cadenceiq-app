@@ -1,0 +1,89 @@
+import 'package:cadenceiq/providers/credits_provider.dart';
+import 'package:cadenceiq/providers/dashboard_provider.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import 'package:cadenceiq/core/theme/app_colors.dart';
+
+class CreditsResultScreen extends StatefulWidget {
+  const CreditsResultScreen({super.key, required this.success});
+
+  final bool success;
+
+  @override
+  State<CreditsResultScreen> createState() => _CreditsResultScreenState();
+}
+
+class _CreditsResultScreenState extends State<CreditsResultScreen> {
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    if (widget.success && mounted) {
+      final credits = context.read<CreditsProvider>();
+      final dashboard = context.read<DashboardProvider>();
+      await credits.refreshBalance();
+      await dashboard.getProfile();
+    }
+    if (mounted) {
+      setState(() => _loading = false);
+      if (widget.success) {
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) context.pop();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final credits = context.watch<CreditsProvider>();
+
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                widget.success ? Icons.check_circle : Icons.error_outline,
+                size: 64,
+                color: widget.success ? AppColors.success : AppColors.warning,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                widget.success ? 'Payment processing' : 'Checkout cancelled',
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                widget.success
+                    ? 'Your balance is ${credits.balance} credits. '
+                        'It may take a moment to update after payment.'
+                    : 'No charges were made.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () => context.pop(),
+                child: const Text('Done'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

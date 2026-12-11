@@ -21,4 +21,6 @@ abstract final class RoutePaths {
   static const profile = '/profile';
   static const updateProfile = '/update-profile';
   static const oauth = '/oauth';
+  static const credits = '/credits';
+  static const creditsResult = '/credits-result';
 }

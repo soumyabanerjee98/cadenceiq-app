@@ -1,7 +1,10 @@
 import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/validation/goal_form_validation.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
+import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
+import 'package:cadenceiq/models/ai_credits.dart';
 import 'package:cadenceiq/core/widgets/plan_insight_card.dart';
 import 'package:cadenceiq/core/widgets/text_form_field.dart';
 import 'package:cadenceiq/core/widgets/training_calendar.dart';
@@ -15,6 +18,7 @@ import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/models/goal.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 
 class CreateGoalScreenArgs {
@@ -45,6 +49,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
   Weekday? _preferredLongRideDay;
   final Set<Weekday> _preferredTrainingDays = {};
   final Set<PlanType> _preferredSessionTypes = {};
+  final Set<TrainingSport> _selectedSports = {TrainingSport.cycling};
   final PageController _controller = PageController();
   int currentPage = 0;
 
@@ -161,6 +166,18 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
     });
   }
 
+  void _toggleSport(TrainingSport sport) {
+    setState(() {
+      if (_selectedSports.contains(sport)) {
+        if (_selectedSports.length > 1) {
+          _selectedSports.remove(sport);
+        }
+      } else if (_selectedSports.length < 3) {
+        _selectedSports.add(sport);
+      }
+    });
+  }
+
   void _action() {
     switch (currentPage) {
       case 0:
@@ -216,6 +233,16 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
       return;
     }
 
+    if (!isValidSportSelection(_selectedSports)) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        message: 'Select at least one sport (up to three).',
+        status: SnackbarStatus.error,
+      );
+      return;
+    }
+
     final res = await provider.buildPlan(
       startDate: startDate,
       endDate: endDate,
@@ -229,6 +256,8 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           .where(_preferredTrainingDays.contains)
           .toList(),
       preferredSessionTypes: _preferredSessionTypes.toList(),
+      selectedSports: _selectedSports.toList()
+        ..sort((a, b) => a.index.compareTo(b.index)),
       notes: _notes,
     );
     if (res) {
@@ -251,6 +280,11 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
       _nextPage();
     } else {
       if (!mounted) return;
+      final insufficient = provider.insufficientCredits;
+      if (insufficient != null) {
+        await showInsufficientCreditsSheet(context, insufficient);
+        return;
+      }
       AppSnackbar.show(
         context,
         message: GoalFormValidation.humanizeMessage(
@@ -361,7 +395,11 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               TextSpan(text: "30 days ", style: highlight),
               TextSpan(text: "of your "),
               TextSpan(text: "Strava ", style: highlight),
-              TextSpan(text: "history and generate a "),
+              TextSpan(
+                text: "rides, runs, and swims ",
+                style: highlight,
+              ),
+              TextSpan(text: "and generate a "),
               TextSpan(text: "tailored plan ", style: highlight),
               TextSpan(text: "suitable for you."),
             ],
@@ -380,6 +418,33 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
             ],
           ),
           style: normal,
+        ),
+        const SizedBox(height: 24),
+        _sectionHeader(
+          context,
+          title: 'Sports in your plan',
+          subtitle:
+              'Required · 1–3 sports (${_selectedSports.length}/3)',
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: TrainingSport.values.map((sport) {
+            final selected = _selectedSports.contains(sport);
+            return FilterChip(
+              label: Text(sport.label),
+              avatar: Icon(
+                sport.icon,
+                size: 18,
+                color: selected ? sport.accentColor : null,
+              ),
+              selected: selected,
+              onSelected: (_) => _toggleSport(sport),
+              selectedColor: sport.accentColor.withValues(alpha: 0.15),
+              checkmarkColor: sport.accentColor,
+            );
+          }).toList(),
         ),
         const SizedBox(height: 24),
         CustomTextFormField(
@@ -553,7 +618,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
         const SizedBox(height: 16),
         _sectionHeader(
           context,
-          title: 'Preferred long ride day',
+          title: 'Preferred long session day',
           subtitle:
               'Optional · must be one of your preferred training days',
         ),
@@ -695,13 +760,15 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
         if (provider.insight != null)
           PlanInsightCard(insight: provider.insight!)
         else
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AiActionButton(
                 loading: provider.isPlanInsightLoading,
-                onPressed: _generateInsight,
+                onPressed: provider.isPlanInsightLoading ? null : _generateInsight,
                 label: "Generate AI Insight",
               ),
+              const AiCreditHint(cost: AiCreditCosts.coachInsight),
             ],
           ),
       ],

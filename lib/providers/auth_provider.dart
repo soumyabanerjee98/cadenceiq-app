@@ -5,6 +5,7 @@ import 'package:cadenceiq/core/utils/formatters.dart';
 import 'package:cadenceiq/features/auth/otp_screen.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/services/repo/auth_repo.dart';
 import 'package:cadenceiq/store/store.dart';
@@ -171,8 +172,10 @@ class AuthProvider extends ChangeNotifier {
     final DashboardProvider dashboardProvider = context
         .read<DashboardProvider>();
     final GoalProvider goalProvider = context.read<GoalProvider>();
+    final CreditsProvider creditsProvider = context.read<CreditsProvider>();
     activityProvider.reset();
     dashboardProvider.reset();
+    creditsProvider.reset();
     goalProvider.reset();
   }
 }

@@ -1,4 +1,7 @@
+import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
+import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
+import 'package:cadenceiq/models/ai_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_insight_card.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/models/goal.dart';
@@ -56,6 +59,11 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
     if (res) {
       getSummary(softLoad: true);
     } else {
+      final insufficient = goal.insufficientCredits;
+      if (insufficient != null) {
+        await showInsufficientCreditsSheet(context, insufficient);
+        return;
+      }
       AppSnackbar.show(
         context,
         message: goal.errorMessage ?? 'Failed to generate AI summary.',
@@ -174,13 +182,15 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
                   ),
                   const SizedBox(height: 20),
                   if (summary!.aiSummary!.isEmpty)
-                    Row(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AiActionButton(
                           label: "Generate AI Summary",
                           loading: isAILoading,
-                          onPressed: getAISummary,
+                          onPressed: isAILoading ? null : getAISummary,
                         ),
+                        const AiCreditHint(cost: AiCreditCosts.summaryInsight),
                       ],
                     )
                   else

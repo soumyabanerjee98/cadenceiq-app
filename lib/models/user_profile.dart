@@ -17,6 +17,7 @@ class UserProfile {
     this.goalsCompleted = 0,
     required this.weeklyLoad,
     required this.zoneDistribution,
+    this.aiCreditBalance = 0,
   });
 
   final String id;
@@ -36,6 +37,7 @@ class UserProfile {
   final int goalsCompleted;
   final List<WeeklyLoad> weeklyLoad;
   final Map<String, num> zoneDistribution;
+  final int aiCreditBalance;
 
   String get initials {
     final parts = name!.trim().split(' ');
@@ -68,6 +70,7 @@ class UserProfile {
       zoneDistribution:
           (json["stats"]["zoneDistribution"] as Map<String, dynamic>)
               .cast<String, num>(),
+      aiCreditBalance: (json['aiCreditBalance'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -90,6 +93,7 @@ class UserProfile {
         "weeklyLoad": weeklyLoad.map((e) => e.toJson()).toList(),
         "zoneDistribution": zoneDistribution,
       },
+      "aiCreditBalance": aiCreditBalance,
     };
   }
 }

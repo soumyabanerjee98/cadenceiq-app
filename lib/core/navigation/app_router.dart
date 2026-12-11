@@ -23,6 +23,8 @@ import 'package:cadenceiq/features/onboarding/splash_screen.dart';
 import 'package:cadenceiq/features/profile/profile_screen.dart';
 import 'package:cadenceiq/features/settings/settings_screen.dart';
 import 'package:cadenceiq/features/shell/main_shell.dart';
+import 'package:cadenceiq/features/credits/credits_result_screen.dart';
+import 'package:cadenceiq/features/credits/credits_screen.dart';
 import 'package:cadenceiq/features/summaries/summary_detail_screen.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -216,6 +218,24 @@ class AppRouter {
           pageBuilder: (_, state) => _slideUpPage(
             key: state.pageKey,
             child: OAuthResultScreen(
+              success: state.uri.queryParameters['success'] == 'true',
+            ),
+          ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: RoutePaths.credits,
+          pageBuilder: (_, state) => _slideUpPage(
+            key: state.pageKey,
+            child: const CreditsScreen(),
+          ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: RoutePaths.creditsResult,
+          pageBuilder: (_, state) => _slideUpPage(
+            key: state.pageKey,
+            child: CreditsResultScreen(
               success: state.uri.queryParameters['success'] == 'true',
             ),
           ),

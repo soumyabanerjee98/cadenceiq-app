@@ -9,6 +9,7 @@ import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
 
@@ -18,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<DashboardProvider>().user;
+    final credits = context.watch<CreditsProvider>();
     final imperial = context.watch<SettingsProvider>().useImperial;
     final padding = Responsive.horizontalPadding(context);
 
@@ -103,7 +105,21 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(color: AppColors.textSecondaryOf(context)),
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => context.push(RoutePaths.credits),
+                icon: Icon(Icons.auto_awesome, color: AppColors.ai, size: 20),
+                label: Text(
+                  '${credits.balance} AI credits',
+                  style: TextStyle(
+                    color: AppColors.ai,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(
               'User Information',
               style: Theme.of(

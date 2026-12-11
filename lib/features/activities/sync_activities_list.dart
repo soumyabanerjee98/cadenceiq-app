@@ -207,16 +207,30 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      activity.name,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
+                                    Row(
+                                      children: [
+                                        if (activity.sport != null) ...[
+                                          Icon(
+                                            activity.sport!.icon,
+                                            size: 16,
+                                            color: activity.sport!.accentColor,
                                           ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                          const SizedBox(width: 6),
+                                        ],
+                                        Expanded(
+                                          child: Text(
+                                            activity.name,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
@@ -285,10 +299,10 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
 
 class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
-  double get minExtent => kToolbarHeight * 2;
+  double get minExtent => kToolbarHeight * 2.6;
 
   @override
-  double get maxExtent => kToolbarHeight * 2;
+  double get maxExtent => kToolbarHeight * 2.6;
 
   @override
   Widget build(
@@ -296,7 +310,25 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return const CadenceAppBar(showBack: true, title: 'Sync New Activities');
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const CadenceAppBar(showBack: true, title: 'Sync New Activities'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              'Runs, rides, and swims supported by Strava are shown here. '
+              'Other activity types are skipped.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondaryOf(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

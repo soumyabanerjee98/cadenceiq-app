@@ -1,5 +1,7 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/utils/formatters.dart';
 import 'package:cadenceiq/models/goal.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
@@ -13,7 +15,7 @@ class TrainingCalendarSource extends CalendarDataSource {
             startTime: plan.date,
             endTime: plan.date.add(const Duration(hours: 1)),
             subject: plan.title,
-            color: planColor(plan.type),
+            color: plan.sport?.accentColor ?? planColor(plan.type),
             isAllDay: true,
             notes: plan.description,
           ),
@@ -95,8 +97,12 @@ class _PlanBottomSheet extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: planColor(plan.type),
-                    child: Icon(planIcon(plan.type), color: Colors.white),
+                    backgroundColor:
+                        plan.sport?.accentColor ?? planColor(plan.type),
+                    child: Icon(
+                      planIcon(plan.type, sport: plan.sport),
+                      color: Colors.white,
+                    ),
                   ),
 
                   const SizedBox(width: 16),
@@ -142,15 +148,20 @@ class _PlanBottomSheet extends StatelessWidget {
                         ),
                       ),
 
-                      Expanded(
-                        child: _Metric(
-                          icon: Icons.route,
-                          title: "Distance",
-                          value: "${plan.targetDistance} km",
+                      if (plan.sport != TrainingSport.swimming)
+                        Expanded(
+                          child: _Metric(
+                            icon: Icons.route,
+                            title: "Distance",
+                            value: Formatters.formatPlanDistance(
+                              plan.sport,
+                              plan.targetDistance,
+                            ),
+                          ),
                         ),
-                      ),
 
                       Expanded(
+                        flex: plan.sport == TrainingSport.swimming ? 2 : 1,
                         child: _Metric(
                           icon: Icons.schedule,
                           title: "Duration",
@@ -329,6 +340,8 @@ class _TrainingCalendarState extends State<TrainingCalendar> {
 
           appointmentBuilder: (context, details) {
             final appointment = details.appointments.first as Appointment;
+            final planIndex = appointment.id as int;
+            final plan = widget.plans[planIndex];
 
             return Container(
               margin: const EdgeInsets.all(2),
@@ -342,7 +355,11 @@ class _TrainingCalendarState extends State<TrainingCalendar> {
               child: Row(
                 spacing: 6,
                 children: [
-                  Icon(Icons.directions_bike, size: 10, color: Colors.white),
+                  Icon(
+                    planIcon(plan.type, sport: plan.sport),
+                    size: 10,
+                    color: Colors.white,
+                  ),
 
                   Expanded(
                     child: Text(

@@ -3,6 +3,7 @@ import 'package:cadenceiq/services/repo/activity_repo.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:cadenceiq/models/activity.dart';
+import 'package:cadenceiq/models/sport.dart';
 
 enum LoadState { initial, loading, loaded, error, empty, loadingMore }
 
@@ -19,11 +20,13 @@ class ActivityProvider extends ChangeNotifier {
   List<Activity> activities = [];
   String _searchQuery = '';
   TrainingZone? _zoneFilter;
+  TrainingSport? _sportFilter;
   String? _errorMessage;
 
   LoadState get state => _state;
   String get searchQuery => _searchQuery;
   TrainingZone? get zoneFilter => _zoneFilter;
+  TrainingSport? get sportFilter => _sportFilter;
   String? get errorMessage => _errorMessage;
 
   void reset() {
@@ -33,6 +36,7 @@ class ActivityProvider extends ChangeNotifier {
     activities = [];
     _searchQuery = '';
     _zoneFilter = null;
+    _sportFilter = null;
     _errorMessage = null;
   }
 
@@ -42,6 +46,7 @@ class ActivityProvider extends ChangeNotifier {
       currentPage: currentPage,
       search: _searchQuery.isNotEmpty ? _searchQuery : null,
       zone: _zoneFilter,
+      sport: _sportFilter,
     );
     if (res.response != null) {
       filterActivities = (res.response["activities"] as List)
@@ -57,7 +62,12 @@ class ActivityProvider extends ChangeNotifier {
   Future<void> load() async {
     _state = LoadState.loading;
     notifyListeners();
-    final res = await _repository.fetch(currentPage: currentPage);
+    final res = await _repository.fetch(
+      currentPage: currentPage,
+      search: _searchQuery.isNotEmpty ? _searchQuery : null,
+      zone: _zoneFilter,
+      sport: _sportFilter,
+    );
     if (res.response != null) {
       activities = (res.response["activities"] as List)
           .map((e) => Activity.fromJson(e))
@@ -76,7 +86,12 @@ class ActivityProvider extends ChangeNotifier {
     _state = LoadState.loadingMore;
     notifyListeners();
     currentPage++;
-    final res = await _repository.fetch(currentPage: currentPage);
+    final res = await _repository.fetch(
+      currentPage: currentPage,
+      search: _searchQuery.isNotEmpty ? _searchQuery : null,
+      zone: _zoneFilter,
+      sport: _sportFilter,
+    );
     if (res.response != null) {
       final newActivities = (res.response["activities"] as List).map(
         (e) => Activity.fromJson(e),
@@ -111,6 +126,18 @@ class ActivityProvider extends ChangeNotifier {
 
   Future<void> setZoneFilter(TrainingZone? zone) async {
     _zoneFilter = zone;
+    currentPage = 1;
+    _state = LoadState.loading;
+    notifyListeners();
+    final filteredActivities = await filter();
+    activities = filteredActivities;
+    _state = activities.isEmpty ? LoadState.empty : LoadState.loaded;
+    notifyListeners();
+  }
+
+  Future<void> setSportFilter(TrainingSport? sport) async {
+    _sportFilter = sport;
+    currentPage = 1;
     _state = LoadState.loading;
     notifyListeners();
     final filteredActivities = await filter();

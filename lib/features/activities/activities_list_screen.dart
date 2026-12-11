@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/models/activity.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
 
 class ActivitiesListScreen extends StatefulWidget {
@@ -80,7 +81,8 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
               const SliverFillRemaining(
                 child: EmptyStateWidget(
                   title: 'No activities yet!',
-                  message: 'Your rides will appear here once recorded.',
+                  message:
+                      'Your rides, runs, and swims will appear here once recorded.',
                   icon: Icons.directions_bike_outlined,
                 ),
               )
@@ -128,11 +130,11 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   double get minExtent =>
-      kToolbarHeight + (dashboard.user?.stravaConnected == true ? 150 : 209);
+      kToolbarHeight + (dashboard.user?.stravaConnected == true ? 190 : 249);
 
   @override
   double get maxExtent =>
-      kToolbarHeight + (dashboard.user?.stravaConnected == true ? 150 : 209);
+      kToolbarHeight + (dashboard.user?.stravaConnected == true ? 190 : 249);
 
   @override
   Widget build(
@@ -199,7 +201,7 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
           TextField(
             decoration: const InputDecoration(
-              hintText: 'Search rides...',
+              hintText: 'Search activities...',
               prefixIcon: Icon(Icons.search),
             ),
             onChanged: provider.setSearch,
@@ -219,6 +221,26 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
                     label: z.name.toUpperCase(),
                     selected: provider.zoneFilter == z,
                     onTap: () => provider.setZoneFilter(z),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _FilterChip(
+                  label: 'All sports',
+                  selected: provider.sportFilter == null,
+                  onTap: () => provider.setSportFilter(null),
+                ),
+                ...TrainingSport.values.map(
+                  (s) => _FilterChip(
+                    label: s.label,
+                    selected: provider.sportFilter == s,
+                    onTap: () => provider.setSportFilter(s),
                   ),
                 ),
               ],
