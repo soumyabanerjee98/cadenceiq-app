@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/formatters.dart';
+import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/string_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
+import 'package:cadenceiq/core/widgets/better_network_image.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
@@ -53,35 +55,10 @@ class ProfileScreen extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                   child: ClipOval(
                     child: (user?.avatarUrl).isUsable
-                        ? Image.network(
+                        ? BetterNetworkImage(
                             user!.avatarUrl!,
                             width: 96,
                             height: 96,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) {
-                                return child;
-                              }
-
-                              return Text(
-                                user.initials,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              );
-                            },
-                            errorBuilder: (_, __, ___) => Center(
-                              child: Text(
-                                user.initials,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
                           )
                         : Center(
                             child: Text(
@@ -118,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                 onPressed: () => context.push(RoutePaths.credits),
                 icon: Icon(Icons.auto_awesome, color: AppColors.ai, size: 20),
                 label: Text(
-                  '${credits.balance} AI credits',
+                  '${credits.balance.humanizedCount()} AI credits',
                   style: TextStyle(
                     color: AppColors.ai,
                     fontWeight: FontWeight.w600,

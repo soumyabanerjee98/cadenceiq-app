@@ -1,10 +1,13 @@
 import 'package:cadenceiq/store/store.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:cadenceiq/core/assets/precache_assets.dart';
 import 'package:cadenceiq/core/constants/app_strings.dart';
 import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/theme/app_theme.dart';
 import 'package:cadenceiq/core/theme/app_spacing.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
@@ -18,6 +21,8 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
+  Future<void>? _precacheFuture;
+
   late AnimationController _pulseController;
   late AnimationController _fadeController;
   late Animation<double> _scaleAnimation;
@@ -44,20 +49,35 @@ class _SplashScreenState extends State<SplashScreen>
       curve: Curves.easeIn,
     );
 
-    Future.delayed(const Duration(seconds: 2), () async {
-      final completed = await LocalStorage.isOnboardingCompleted();
-      final profile = await LocalStorage.getUserProfileId();
-      if (!mounted) return;
-      if (completed == true) {
-        if (profile != null) {
-          context.go(RoutePaths.dashboard);
-        } else {
-          context.go(RoutePaths.login);
-        }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _precacheFuture ??= precacheCriticalAppImages(context);
+  }
+
+  Future<void> _bootstrap() async {
+    await Future.wait([
+      GoogleFonts.pendingFonts(AppTheme.googleFontVariants),
+      _precacheFuture ?? precacheCriticalAppImages(context),
+      Future<void>.delayed(const Duration(seconds: 2)),
+    ]);
+    if (!mounted) return;
+
+    final completed = await LocalStorage.isOnboardingCompleted();
+    final profile = await LocalStorage.getUserProfileId();
+    if (!mounted) return;
+    if (completed == true) {
+      if (profile != null) {
+        context.go(RoutePaths.dashboard);
       } else {
-        context.go(RoutePaths.onboarding);
+        context.go(RoutePaths.login);
       }
-    });
+    } else {
+      context.go(RoutePaths.onboarding);
+    }
   }
 
   @override

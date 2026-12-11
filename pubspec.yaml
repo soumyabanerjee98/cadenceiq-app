@@ -60,6 +60,8 @@ dependencies:
   material_ui: any
   cupertino_ui: any
   collection: any
+  image_fade: ^0.6.2
+  extended_image: ^10.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

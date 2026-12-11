@@ -62,6 +62,7 @@ class MetricCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: accent,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               if (unit != null) ...[
@@ -108,7 +109,10 @@ class StatTile extends StatelessWidget {
           value,
           style: Theme.of(
             context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
         const SizedBox(height: 4),
         Text(

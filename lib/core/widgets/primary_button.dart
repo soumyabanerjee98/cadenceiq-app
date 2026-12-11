@@ -1,4 +1,6 @@
 import 'package:cadenceiq/core/assets/assets.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lottie/lottie.dart';
@@ -135,8 +137,17 @@ class _PrimaryButtonState extends State<PrimaryButton>
 
     final themeStyle = Theme.of(context).elevatedButtonTheme.style;
 
+    final VoidCallback? onPressed = widget.isLoading
+        ? null
+        : widget.onPressed == null
+        ? null
+        : () {
+            if (!kIsWeb) HapticFeedback.lightImpact();
+            widget.onPressed!();
+          };
+
     Widget button = ElevatedButton(
-      onPressed: widget.isLoading ? null : widget.onPressed,
+      onPressed: onPressed,
       style: themeStyle?.copyWith(
         backgroundColor: widget.isLoading
             ? null

@@ -1,5 +1,6 @@
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/tab_scroll_registry.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +25,7 @@ class CadenceBottomNav extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       onDestinationSelected: (index) {
-        HapticFeedback.selectionClick();
+        if (!kIsWeb) HapticFeedback.selectionClick();
         if (index == navigationShell.currentIndex) {
           context.read<TabScrollRegistry>().invoke(index);
           return;

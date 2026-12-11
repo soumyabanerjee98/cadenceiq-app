@@ -13,6 +13,17 @@ class AppImages {
   static const onboarding_2 = '$base/onboarding-2.jpg';
   static const onboarding_3 = '$base/onboarding-3.jpg';
   static const onboarding_4 = '$base/onboarding-4.jpg';
+
+  /// First-paint assets for splash warmup (logo, Strava, onboarding).
+  static const criticalPrecachePaths = [
+    logoIcon,
+    stravaIcon,
+    stravaIconText,
+    onboarding_1,
+    onboarding_2,
+    onboarding_3,
+    onboarding_4,
+  ];
 }
 
 class AppLotties {

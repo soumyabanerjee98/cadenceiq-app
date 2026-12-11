@@ -9,6 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/utils/app_animations.dart';
+import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
@@ -123,7 +124,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _SettingsTile(
             icon: Icons.auto_awesome,
             title: 'AI Credits',
-            subtitle: '${credits.balance} credits available',
+            subtitle:
+                '${credits.balance.humanizedCount()} credits available',
             onTap: () => context.push(RoutePaths.credits),
           ),
           // const SizedBox(height: 16),

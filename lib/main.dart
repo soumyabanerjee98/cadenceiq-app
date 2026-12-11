@@ -29,6 +29,7 @@ void main() async {
   final GoRouter router = AppRouter.create();
   final deepLinkService = DeepLinkService(router);
   await deepLinkService.initialize();
+  await AppTheme.preloadGoogleFonts();
   runApp(CadenceIQApp(router: router));
 }
 

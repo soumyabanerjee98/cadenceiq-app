@@ -1,4 +1,6 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum SnackbarStatus { general, success, error }
@@ -9,6 +11,17 @@ class AppSnackbar {
     required String message,
     SnackbarStatus status = SnackbarStatus.general,
   }) {
+    if (!kIsWeb) {
+      switch (status) {
+        case SnackbarStatus.success:
+          HapticFeedback.lightImpact();
+        case SnackbarStatus.error:
+          HapticFeedback.mediumImpact();
+        case SnackbarStatus.general:
+          break;
+      }
+    }
+
     final messenger = ScaffoldMessenger.of(context);
     final isDark = AppColors.isDark(context);
 

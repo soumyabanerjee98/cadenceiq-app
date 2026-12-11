@@ -1,4 +1,5 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
@@ -66,11 +67,14 @@ class _CreditsScreenState extends State<CreditsScreen> {
                       leading: Icon(Icons.auto_awesome, color: AppColors.ai),
                       title: const Text('Current balance'),
                       trailing: Text(
-                        '${credits.balance}',
+                        credits.balance.humanizedCount(),
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: AppColors.ai,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                       ),
                     ),
@@ -143,7 +147,7 @@ class _PackCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${pack.credits} credits · ${pack.formattedPrice}',
+                    '${pack.credits.humanizedCount()} credits · ${pack.formattedPrice}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -170,7 +174,7 @@ class _PurchaseTile extends StatelessWidget {
     final date = DateFormat.yMMMd().format(purchase.createdAt);
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text('${purchase.credits} credits'),
+      title: Text('${purchase.credits.humanizedCount()} credits'),
       subtitle: Text('$date · ${purchase.status}'),
       trailing: Text(
         CreditPack(

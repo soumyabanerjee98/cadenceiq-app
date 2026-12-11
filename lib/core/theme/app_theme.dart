@@ -90,6 +90,16 @@ abstract final class AppTheme {
   static bool isDarkMode(BuildContext context) =>
       of(context) == Brightness.dark;
 
+  /// Inter weights used via [GoogleFonts] in theme and [AppTextStyles].
+  static List<TextStyle> get googleFontVariants => [
+        GoogleFonts.inter(fontWeight: FontWeight.w400),
+        GoogleFonts.inter(fontWeight: FontWeight.w500),
+        GoogleFonts.inter(fontWeight: FontWeight.w600),
+      ];
+
+  static Future<void> preloadGoogleFonts() =>
+      GoogleFonts.pendingFonts(googleFontVariants);
+
   static ThemeData light() {
     return ThemeData(
       useMaterial3: true,

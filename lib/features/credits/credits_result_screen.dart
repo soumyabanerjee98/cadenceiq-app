@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/utils/num_x.dart';
 
 class CreditsResultScreen extends StatefulWidget {
   const CreditsResultScreen({super.key, required this.success});
@@ -70,7 +71,7 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
               const SizedBox(height: 8),
               Text(
                 widget.success
-                    ? 'Your balance is ${credits.balance} credits. '
+                    ? 'Your balance is ${credits.balance.humanizedCount()} credits. '
                         'It may take a moment to update after payment.'
                     : 'No charges were made.',
                 textAlign: TextAlign.center,

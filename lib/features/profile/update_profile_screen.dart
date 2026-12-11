@@ -7,6 +7,7 @@ import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/mediapicker.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/better_network_image.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -205,36 +206,10 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                                 fit: BoxFit.cover,
                               )
                             : (existingImage?.isNotEmpty ?? false)
-                            ? Image.network(
+                            ? BetterNetworkImage(
                                 existingImage!,
                                 width: 144,
                                 height: 144,
-                                fit: BoxFit.cover,
-                                loadingBuilder:
-                                    (context, child, loadingProgress) {
-                                      if (loadingProgress == null) {
-                                        return child;
-                                      }
-
-                                      return Text(
-                                        dashboard.user?.initials ?? "",
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      );
-                                    },
-                                errorBuilder: (_, __, ___) => Center(
-                                  child: Text(
-                                    dashboard.user?.initials ?? "",
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
                               )
                             : Center(
                                 child: Text(

@@ -10,7 +10,9 @@ import 'package:cadenceiq/models/activity.dart';
 import 'package:collection/collection.dart';
 
 import 'package:cadenceiq/core/utils/date.dart';
+import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/better_network_image.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
@@ -192,7 +194,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   TextButton(
                     onPressed: () => context.push(RoutePaths.credits),
                     child: Text(
-                      '${credits.balance} credits',
+                      '${credits.balance.humanizedCount()} credits',
                       style: TextStyle(
                         color: AppColors.ai,
                         fontWeight: FontWeight.w600,
@@ -209,34 +211,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         backgroundColor: AppColors.primary,
                         child: ClipOval(
                           child: (user.avatarUrl).isUsable
-                              ? Image.network(
+                              ? BetterNetworkImage(
                                   user.avatarUrl!,
                                   width: 96,
                                   height: 96,
-                                  fit: BoxFit.cover,
-                                  loadingBuilder:
-                                      (context, child, loadingProgress) {
-                                        if (loadingProgress == null) {
-                                          return child;
-                                        }
-
-                                        return Text(
-                                          user.initials,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        );
-                                      },
-                                  errorBuilder: (_, __, ___) => Center(
-                                    child: Text(
-                                      user.initials,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
                                 )
                               : Center(
                                   child: Text(
@@ -681,6 +659,7 @@ class _MetricTile extends StatelessWidget {
               color: highlight
                   ? AppColors.primary
                   : AppColors.textPrimaryOf(context),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

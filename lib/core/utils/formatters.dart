@@ -1,3 +1,4 @@
+import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/string_x.dart';
 import 'package:cadenceiq/features/auth/otp_screen.dart';
 import 'package:cadenceiq/models/sport.dart';
@@ -37,9 +38,9 @@ abstract final class Formatters {
   static String distanceKm(double km, {bool imperial = false}) {
     if (imperial) {
       final miles = km * 0.621371;
-      return '${miles.toStringAsFixed(1)} mi';
+      return '${miles.humanizedCount(decimalDigits: 1)} mi';
     }
-    return '${km.toStringAsFixed(1)} km';
+    return '${km.humanizedCount(decimalDigits: 1)} km';
   }
 
   static String speedKmh(double kmh, {bool imperial = false}) {
@@ -58,11 +59,11 @@ abstract final class Formatters {
     return '${m.round()} m';
   }
 
-  static String load(num load) => load.toStringAsFixed(0);
+  static String load(num load) => load.humanizedCount(decimalDigits: 0);
   static String percent(num p) => '${(p * 100).round()}%';
   static String watts(num? w) => '${(w?.round().toString()).orPlaceholder()} W';
   static String bpm(int? hr) => '${(hr?.toString()).orPlaceholder()} bpm';
-  static String calories(int c) => '$c kcal';
+  static String calories(int c) => '${c.humanizedCount()} kcal';
 
   static String otpReason(OtpReason reason) {
     switch (reason) {
