@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/formatters.dart';
+import 'package:cadenceiq/core/utils/string_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
@@ -36,8 +38,11 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
       body: SafePage(
+        bottom: false,
         child: ListView(
-          padding: EdgeInsets.all(padding),
+          padding: EdgeInsets.all(padding).copyWith(
+            bottom: BottomPadding.of(context, minimum: padding),
+          ),
           children: [
             Center(
               child: Hero(
@@ -46,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
                   radius: 48,
                   backgroundColor: AppColors.primary,
                   child: ClipOval(
-                    child: (user?.avatarUrl?.isNotEmpty ?? false)
+                    child: (user?.avatarUrl).isUsable
                         ? Image.network(
                             user!.avatarUrl!,
                             width: 96,
@@ -79,7 +84,7 @@ class ProfileScreen extends StatelessWidget {
                           )
                         : Center(
                             child: Text(
-                              user?.initials ?? "",
+                              (user?.initials).orPlaceholder(),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 32,
@@ -94,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Center(
               child: Text(
-                user?.name ?? "",
+                (user?.name).orPlaceholder(),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -102,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             Center(
               child: Text(
-                user?.email ?? "",
+                (user?.email).orPlaceholder(),
                 style: TextStyle(color: AppColors.textSecondaryOf(context)),
               ),
             ),
@@ -131,7 +136,10 @@ class ProfileScreen extends StatelessWidget {
             Card(
               child: Column(
                 children: [
-                  _InfoRow(label: 'Age', value: '${user?.age ?? "-"} years'),
+                  _InfoRow(
+                    label: 'Age',
+                    value: '${(user?.age?.toString()).orPlaceholder()} years',
+                  ),
                   const Divider(height: 1),
                   _InfoRow(label: 'Max HR', value: Formatters.bpm(user?.maxHr)),
                   const Divider(height: 1),

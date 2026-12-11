@@ -13,6 +13,7 @@ import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/formatters.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
 import 'package:cadenceiq/models/goal_summary.dart';
@@ -87,12 +88,15 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
     return Scaffold(
       appBar: CadenceAppBar(showBack: true, title: 'Summary'),
       body: SafePage(
+        bottom: false,
         child: isLoading
             ? AppLoading()
             : summary == null
             ? Center(child: Text('Summary not found'))
             : ListView(
-                padding: EdgeInsets.all(padding),
+                padding: EdgeInsets.all(padding).copyWith(
+                  bottom: BottomPadding.of(context, minimum: 36),
+                ),
                 children: [
                   _OverviewHeader(summary: summary!),
                   const SizedBox(height: 20),
@@ -338,7 +342,6 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
                               ),
                             ),
                           ),
-                          SizedBox(height: 36),
                         ],
                       ),
                     ),

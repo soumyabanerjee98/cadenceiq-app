@@ -1,3 +1,4 @@
+import 'package:cadenceiq/core/utils/string_x.dart';
 import 'package:cadenceiq/features/auth/otp_screen.dart';
 import 'package:cadenceiq/models/sport.dart';
 import 'package:intl/intl.dart';
@@ -59,8 +60,8 @@ abstract final class Formatters {
 
   static String load(num load) => load.toStringAsFixed(0);
   static String percent(num p) => '${(p * 100).round()}%';
-  static String watts(num? w) => '${w?.round() ?? "-"} W';
-  static String bpm(int? hr) => '${hr ?? "-"} bpm';
+  static String watts(num? w) => '${(w?.round().toString()).orPlaceholder()} W';
+  static String bpm(int? hr) => '${(hr?.toString()).orPlaceholder()} bpm';
   static String calories(int c) => '$c kcal';
 
   static String otpReason(OtpReason reason) {

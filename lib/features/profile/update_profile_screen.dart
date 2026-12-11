@@ -7,6 +7,7 @@ import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/mediapicker.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
@@ -179,8 +180,12 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
         ),
       ),
       body: SafePage(
+        bottom: false,
         child: ListView(
-          padding: EdgeInsets.all(padding),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.all(padding).copyWith(
+            bottom: BottomPadding.of(context, minimum: padding),
+          ),
           children: [
             Center(
               child: Stack(

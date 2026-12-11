@@ -5,6 +5,7 @@ import 'package:cadenceiq/models/sport.dart';
 
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
+import '../utils/string_x.dart';
 
 class ActivityCard extends StatelessWidget {
   const ActivityCard({super.key, required this.activity, this.onTap});
@@ -33,7 +34,7 @@ class ActivityCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            activity.name,
+                            activity.name.orPlaceholder(),
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(fontWeight: FontWeight.w600),
                             maxLines: 1,

@@ -12,6 +12,7 @@ import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/theme/app_spacing.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
@@ -100,10 +101,14 @@ class _SignupScreenState extends State<SignupScreen> {
 
     return Scaffold(
       body: SafePage(
+        bottom: false,
         child: Responsive.centeredContent(
           context: context,
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(padding),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.all(padding).copyWith(
+              bottom: BottomPadding.of(context, minimum: padding),
+            ),
             child: Form(
               key: _formKey,
               child: Column(

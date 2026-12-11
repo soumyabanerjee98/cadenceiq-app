@@ -1,6 +1,7 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -51,10 +52,13 @@ class _CreditsScreenState extends State<CreditsScreen> {
     return Scaffold(
       appBar: const CadenceAppBar(showBack: true, title: 'AI Credits'),
       body: SafePage(
+        bottom: false,
         child: credits.isLoading && credits.packs.isEmpty
             ? const AppLoading()
             : ListView(
-                padding: EdgeInsets.all(padding),
+                padding: EdgeInsets.all(padding).copyWith(
+                  bottom: BottomPadding.of(context, minimum: padding),
+                ),
                 children: [
                   Card(
                     child: ListTile(

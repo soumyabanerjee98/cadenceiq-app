@@ -14,6 +14,7 @@ import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
@@ -344,6 +345,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
         ),
       ),
       body: SafePage(
+        bottom: false,
         child: PageView(
           controller: _controller,
           onPageChanged: (value) {
@@ -373,7 +375,10 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: EdgeInsets.all(padding),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.all(padding).copyWith(
+          bottom: BottomPadding.of(context, minimum: padding),
+        ),
         children: [
           Text.rich(
             TextSpan(
@@ -724,7 +729,9 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           fontWeight: FontWeight.w600,
         );
     return ListView(
-      padding: EdgeInsets.all(padding),
+      padding: EdgeInsets.all(padding).copyWith(
+        bottom: BottomPadding.of(context, minimum: padding),
+      ),
       children: [
         Text.rich(
           TextSpan(

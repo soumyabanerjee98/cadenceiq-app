@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/formatters.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/models/goal.dart';
@@ -29,13 +30,17 @@ class GoalDetailScreen extends StatelessWidget {
     if (goal == null) {
       return Scaffold(
         appBar: const CadenceAppBar(showBack: true, title: 'Goal'),
-        body: const SafePage(child: Center(child: Text('Goal not found'))),
+        body: const SafePage(
+          bottom: false,
+          child: Center(child: Text('Goal not found')),
+        ),
       );
     }
 
     return Scaffold(
       appBar: CadenceAppBar(showBack: true, title: goal.title),
       body: SafePage(
+        bottom: false,
         child: GoalDetails(
           goal: goal,
           onDeleted: () => context.pop(),
@@ -106,7 +111,9 @@ class _GoalDetailsState extends State<GoalDetails> {
       color: AppColors.primary,
       onRefresh: goal.getCurrentGoal,
       child: ListView(
-        padding: EdgeInsets.all(padding),
+        padding: EdgeInsets.all(padding).copyWith(
+          bottom: BottomPadding.of(context, minimum: padding),
+        ),
         children: [
           _InfoCard(
             goal: widget.goal,

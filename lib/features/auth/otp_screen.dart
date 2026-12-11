@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/otp_pin.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -147,10 +148,13 @@ class _OTPScreenState extends State<OTPScreen> {
     return Scaffold(
       appBar: CadenceAppBar(showBack: true),
       body: SafePage(
+        bottom: false,
         child: Responsive.centeredContent(
           context: context,
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(padding),
+            padding: EdgeInsets.all(padding).copyWith(
+              bottom: BottomPadding.of(context, minimum: padding),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -11,6 +11,7 @@ import 'package:collection/collection.dart';
 
 import 'package:cadenceiq/core/utils/date.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/core/constants/app_strings.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -28,6 +29,7 @@ import 'package:provider/provider.dart';
 import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/formatters.dart';
+import 'package:cadenceiq/core/utils/string_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/chart_widgets.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
@@ -151,7 +153,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                         ),
                         Text(
-                          (user.name ?? "").split(' ').first,
+                          user.name.orPlaceholder().split(' ').first,
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
@@ -177,7 +179,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         radius: 24,
                         backgroundColor: AppColors.primary,
                         child: ClipOval(
-                          child: (user.avatarUrl?.isNotEmpty ?? false)
+                          child: (user.avatarUrl).isUsable
                               ? Image.network(
                                   user.avatarUrl!,
                                   width: 96,
@@ -311,7 +313,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (goal.activeGoal != null) ...[
                   const SizedBox(height: 16),
                   ProgressCard(
-                    title: goal.activeGoal?.title ?? "",
+                    title: (goal.activeGoal?.title).orPlaceholder(),
                     progress: double.parse(
                       (goal.activeGoal?.completion).toString(),
                     ),
@@ -390,7 +392,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           SizedBox(
                                             width: constraints.maxWidth * 0.7,
                                             child: Text(
-                                              session.title,
+                                              session.title.orPlaceholder(),
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w600,
@@ -584,6 +586,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ]),
             ),
           ),
+          const SliverToBoxAdapter(child: BottomPadding()),
         ],
       ),
     );

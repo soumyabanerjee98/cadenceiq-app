@@ -3,6 +3,7 @@ import 'package:cadenceiq/core/theme/app_spacing.dart';
 import 'package:cadenceiq/core/utils/app_animations.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/floating_action_button.dart';
 import 'package:cadenceiq/core/widgets/goal_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
@@ -158,7 +159,9 @@ class _GoalDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     if (goal == null) {
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16).copyWith(
+          bottom: BottomPadding.of(context, minimum: 16),
+        ),
         children: [
           if (experience != null) ...[
             AthleteExperienceCard(experience: experience!),
@@ -173,6 +176,9 @@ class _GoalDetails extends StatelessWidget {
       );
     }
     return ListView(
+      padding: EdgeInsets.only(
+        bottom: BottomPadding.of(context, minimum: 16),
+      ),
       children: [
         if (experience != null)
           Padding(
@@ -201,7 +207,9 @@ class _GoalList extends StatelessWidget {
       );
     }
     return ListView.builder(
-      padding: EdgeInsets.all(padding),
+      padding: EdgeInsets.all(padding).copyWith(
+        bottom: BottomPadding.of(context, minimum: padding),
+      ),
       itemCount: goals.length,
       itemBuilder: (_, i) {
         final goal = goals[i];

@@ -1,4 +1,5 @@
 import 'package:cadenceiq/core/widgets/activity_map.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';
 import 'package:cadenceiq/models/activity.dart';
@@ -115,6 +116,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
         ),
         body: SafePage(
           top: false,
+          bottom: false,
           child: CustomScrollView(
             slivers: [
               SliverAppBar(
@@ -284,6 +286,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   ]),
                 ),
               ),
+              const SliverToBoxAdapter(child: BottomPadding()),
             ],
           ),
         ),

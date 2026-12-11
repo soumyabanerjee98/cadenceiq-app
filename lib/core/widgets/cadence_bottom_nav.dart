@@ -97,7 +97,13 @@ class _CadenceScaffoldState extends State<CadenceScaffold> {
   Widget build(BuildContext context) {
     dashboard = context.watch<DashboardProvider>();
     return Scaffold(
-      body: SafePage(bottom: false, child: widget.child),
+      body: SafePage(
+        top: true,
+        bottom: false,
+        left: true,
+        right: true,
+        child: widget.child,
+      ),
       bottomNavigationBar: dashboard.user != null
           ? CadenceBottomNav(navigationShell: widget.navigationShell)
           : null,
