@@ -4,6 +4,7 @@ import 'package:cadenceiq/core/utils/app_animations.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/activity_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,13 +58,17 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     final dashboard = context.watch<DashboardProvider>();
     activity = context.watch<ActivityProvider>();
 
-    return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: () => activity.refresh(),
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: AlwaysScrollableScrollPhysics(),
-          slivers: [
+    return PrimaryScrollController(
+      controller: _scrollController,
+      child: Scaffold(
+        body: RefreshIndicator(
+          onRefresh: () => activity.refresh(),
+          child: Scrollbar(
+            controller: _scrollController,
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
             SliverPersistentHeader(
               pinned: true,
               delegate: ActivitiesHeaderDelegate(dashboard: dashboard),
@@ -116,7 +121,10 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
                   child: Center(child: CircularProgressIndicator()),
                 ),
               ),
+            const SliverToBoxAdapter(child: BottomPadding()),
           ],
+            ),
+          ),
         ),
       ),
     );

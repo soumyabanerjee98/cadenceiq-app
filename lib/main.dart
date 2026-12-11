@@ -15,9 +15,11 @@ import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
+import 'package:cadenceiq/core/widgets/friendly_error_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (details) => FriendlyErrorView(details: details);
   await dotenv.load(fileName: "config.env");
   DioClient.instance.initialize();
   SystemChrome.setSystemUIOverlayStyle(
@@ -36,6 +38,7 @@ class CadenceIQApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => FocusScope.of(context).unfocus(),
       child: MultiProvider(
         providers: [
@@ -55,6 +58,18 @@ class CadenceIQApp extends StatelessWidget {
               darkTheme: AppTheme.dark(),
               themeMode: ThemeMode.system,
               routerConfig: router,
+              builder: (context, child) {
+                final scaler = MediaQuery.textScalerOf(context);
+                return MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: scaler.clamp(
+                      minScaleFactor: 1,
+                      maxScaleFactor: 1.2,
+                    ),
+                  ),
+                  child: child!,
+                );
+              },
             );
           },
         ),

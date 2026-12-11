@@ -63,6 +63,7 @@ class _ScaleOnTapState extends State<ScaleOnTap> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTapDown: widget.onTap != null
           ? (_) => setState(() => _pressed = true)
           : null,

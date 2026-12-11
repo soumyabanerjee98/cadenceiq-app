@@ -72,6 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Responsive.centeredContent(
           context: context,
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.all(padding),
             child: Form(
               key: _formKey,

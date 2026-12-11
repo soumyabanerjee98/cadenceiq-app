@@ -63,6 +63,7 @@ class WarningCard extends StatelessWidget {
             if (action != null) ...[
               const SizedBox(width: 12),
               GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: action,
                 child: Text(
                   actionText ?? "Take Action",

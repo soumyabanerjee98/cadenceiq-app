@@ -27,6 +27,7 @@ class OTPField extends StatelessWidget {
     );
 
     return Pinput(
+      autofocus: true,
       defaultPinTheme: defaultPinTheme,
       focusedPinTheme: focusedPinTheme,
       pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,

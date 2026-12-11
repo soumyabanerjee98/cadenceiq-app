@@ -169,6 +169,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => context.push(RoutePaths.profile),
                     child: Hero(
                       tag: 'profile-avatar',

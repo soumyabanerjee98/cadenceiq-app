@@ -111,6 +111,11 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       cardColor: AppColors.background,
       dividerColor: AppColors.divider,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.primary.withValues(alpha: 0.3),
+        selectionHandleColor: AppColors.primary,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
@@ -299,6 +304,11 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.darkBackground,
       cardColor: AppColors.darkSurface,
       dividerColor: AppColors.darkDivider,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.primary.withValues(alpha: 0.35),
+        selectionHandleColor: AppColors.primary,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.darkSurface,
         surfaceTintColor: Colors.transparent,

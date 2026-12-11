@@ -1,3 +1,4 @@
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/delete_account.dart';
 import 'package:cadenceiq/core/widgets/dialog.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -70,7 +71,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       body: ListView(
-        padding: EdgeInsets.fromLTRB(padding, 16, padding, 32),
+        padding: EdgeInsets.fromLTRB(
+          padding,
+          16,
+          padding,
+          BottomPadding.of(context, minimum: 32),
+        ),
         children: [
           Text(
             'Settings',
@@ -180,7 +186,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _SettingsTile(
             icon: Icons.info_outline,
             title: 'About CadenceIQ',
-            subtitle: 'Version ${packageInfo?.version}',
+            subtitle: packageInfo == null
+                ? null
+                : 'Version ${packageInfo!.version} (${packageInfo!.buildNumber})',
             onTap: () {},
           ),
           _SettingsTile(

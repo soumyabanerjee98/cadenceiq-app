@@ -1,4 +1,5 @@
 import 'package:cadenceiq/providers/dashboard_provider.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +23,7 @@ class CadenceBottomNav extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       onDestinationSelected: (index) {
+        HapticFeedback.selectionClick();
         navigationShell.goBranch(
           index,
           initialLocation: index == navigationShell.currentIndex,
@@ -95,7 +97,7 @@ class _CadenceScaffoldState extends State<CadenceScaffold> {
   Widget build(BuildContext context) {
     dashboard = context.watch<DashboardProvider>();
     return Scaffold(
-      body: SafePage(child: widget.child),
+      body: SafePage(bottom: false, child: widget.child),
       bottomNavigationBar: dashboard.user != null
           ? CadenceBottomNav(navigationShell: widget.navigationShell)
           : null,
