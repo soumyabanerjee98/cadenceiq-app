@@ -1,5 +1,5 @@
 import 'package:cadenceiq/models/goal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
@@ -38,7 +38,7 @@ class ProgressCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.primary.withOpacity(0.08), Colors.transparent],
+              colors: [AppColors.primary.withValues(alpha: 0.08), Colors.transparent],
             ),
           ),
           child: Column(
@@ -138,7 +138,7 @@ class _StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

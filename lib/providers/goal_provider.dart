@@ -5,8 +5,8 @@ import 'package:cadenceiq/services/repo/goal_repo.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:cadenceiq/models/goal.dart';
-import 'package:provider/provider.dart';
 import 'package:collection/collection.dart';
+import 'package:provider/provider.dart';
 
 class GoalProvider extends ChangeNotifier {
   GoalProvider({GoalRepository? repository})

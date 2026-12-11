@@ -6,7 +6,7 @@ import 'package:cadenceiq/core/widgets/activity_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 

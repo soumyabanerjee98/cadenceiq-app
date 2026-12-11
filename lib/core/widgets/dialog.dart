@@ -1,5 +1,5 @@
 import 'package:cadenceiq/core/widgets/primary_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppDialog {
   static Future<bool?> show(

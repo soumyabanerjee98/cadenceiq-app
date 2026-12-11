@@ -1,7 +1,7 @@
 import 'package:cadenceiq/core/constants/goal_values.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/models/activity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum ExperienceLevel { beginner, intermediate, advanced, elite }
 

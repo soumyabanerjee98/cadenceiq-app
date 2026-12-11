@@ -2,7 +2,7 @@ import 'package:cadenceiq/core/assets/assets.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/store/store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cadenceiq/core/constants/app_strings.dart';

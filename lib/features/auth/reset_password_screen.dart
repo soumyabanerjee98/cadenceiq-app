@@ -11,7 +11,7 @@ import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/core/widgets/text_form_field.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
 import 'package:cadenceiq/store/store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 

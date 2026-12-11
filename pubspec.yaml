@@ -57,6 +57,9 @@ dependencies:
   package_info_plus: ^10.2.1
   syncfusion_flutter_calendar: ^29.2.5
 
+  material_ui: any
+  cupertino_ui: any
+  collection: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

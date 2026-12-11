@@ -1,6 +1,6 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/models/goal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 

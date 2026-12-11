@@ -1,7 +1,7 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/widgets/ai_insight_card.dart';
 import 'package:cadenceiq/models/goal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlanInsightCard extends StatelessWidget {
   const PlanInsightCard({super.key, required this.insight});
@@ -48,7 +48,7 @@ class PlanInsightCard extends StatelessWidget {
       badge: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: riskColor.withOpacity(.12),
+          color: riskColor.withValues(alpha: .12),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(

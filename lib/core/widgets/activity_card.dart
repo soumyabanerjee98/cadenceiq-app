@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cadenceiq/models/activity.dart';
 
@@ -92,7 +92,7 @@ class _ZoneIndicator extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: _color.withOpacity(0.15),
+        color: _color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Center(

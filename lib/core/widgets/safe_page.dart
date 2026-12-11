@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wraps screen content with [SafeArea] insets (status bar, notch, home indicator).
 class SafePage extends StatelessWidget {

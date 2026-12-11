@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 abstract final class ApiUrl {
   static final String base = kReleaseMode
       ? "https://cadenceiq.onrender.com/api"
-      : "https://ec6d-2409-40d0-1177-c5d4-e181-a6b1-4ba5-8d6.ngrok-free.app/api";
+      : "https://912c-2409-40d0-3034-c094-49dd-88c4-aed5-cb63.ngrok-free.app/api";
 
   // auth
   static const login = '/auth/login';

@@ -1,6 +1,6 @@
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 

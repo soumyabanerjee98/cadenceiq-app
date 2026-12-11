@@ -15,7 +15,7 @@ import 'package:cadenceiq/models/goal.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/services/repo/activity_repo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -333,7 +333,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         decoration: BoxDecoration(
                                           color: planColor(
                                             session.type,
-                                          ).withOpacity(0.12),
+                                          ).withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(
                                             12,
                                           ),
@@ -378,10 +378,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                   CircleAvatar(
                                     backgroundColor: session.completed
-                                        ? AppColors.success.withOpacity(0.15)
+                                        ? AppColors.success.withValues(alpha: 0.15)
                                         : !DateHelper.isPastToday(session.date)
                                         ? AppColors.surfaceVariantOf(context)
-                                        : AppColors.error.withOpacity(0.15),
+                                        : AppColors.error.withValues(alpha: 0.15),
                                     child: Icon(
                                       session.completed
                                           ? Icons.check
@@ -569,7 +569,7 @@ class _MetricTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: highlight
-            ? AppColors.primary.withOpacity(0.08)
+            ? AppColors.primary.withValues(alpha: 0.08)
             : AppColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.borderOf(context)),

@@ -1,7 +1,7 @@
 import 'package:cadenceiq/core/constants/app_strings.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AiInsightCard extends StatelessWidget {
   final Widget? badge;
@@ -30,7 +30,7 @@ class AiInsightCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.ai.withOpacity(.12),
+                    color: AppColors.ai.withValues(alpha: .12),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(

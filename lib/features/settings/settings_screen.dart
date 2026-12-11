@@ -2,7 +2,7 @@ import 'package:cadenceiq/core/widgets/delete_account.dart';
 import 'package:cadenceiq/core/widgets/dialog.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -121,7 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               settings.useImperial ? 'Miles, feet' : 'Kilometers, meters',
             ),
             value: settings.useImperial,
-            activeColor: AppColors.primary,
+            activeThumbColor: AppColors.primary,
             onChanged: settings.setUseImperial,
           ),
           // ListTile(

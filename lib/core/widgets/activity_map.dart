@@ -1,7 +1,7 @@
 import 'package:cadenceiq/core/env/env.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/map.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 class ActivityMap extends StatefulWidget {

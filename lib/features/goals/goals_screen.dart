@@ -9,7 +9,7 @@ import 'package:cadenceiq/core/widgets/state_widgets.dart';
 import 'package:cadenceiq/features/goals/create_goal_screen.dart';
 import 'package:cadenceiq/features/goals/goal_detail_screen.dart';
 import 'package:cadenceiq/services/repo/activity_repo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 

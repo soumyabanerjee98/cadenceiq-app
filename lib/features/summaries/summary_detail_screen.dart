@@ -3,7 +3,7 @@ import 'package:cadenceiq/core/widgets/ai_insight_card.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/models/goal.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
@@ -359,7 +359,7 @@ class _OverviewHeader extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [_color.withOpacity(0.15), _color.withOpacity(0.05)],
+          colors: [_color.withValues(alpha: 0.15), _color.withValues(alpha: 0.05)],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.borderOf(context)),

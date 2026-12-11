@@ -57,7 +57,7 @@ class SettingsProvider extends ChangeNotifier {
         callbackUrlScheme: Platform.isAndroid == true ? "cadenceiq" : "https",
       );
       final String route = link.split("/").last;
-      rootNavigatorKey.currentContext?.push("/$route");
+      rootNavigatorKey.currentContext?.go("/$route");
       return true;
     }
     return false;
