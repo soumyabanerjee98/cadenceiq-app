@@ -9,6 +9,7 @@ import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
@@ -160,7 +161,7 @@ class ProfileScreen extends StatelessWidget {
                 MetricCard(
                   label: 'Total Activities',
                   value: '${user?.totalActivities}',
-                  icon: Icons.directions_bike,
+                  icon: TrainingSport.allActivitiesIcon,
                 ),
                 MetricCard(
                   label: 'Total Distance',

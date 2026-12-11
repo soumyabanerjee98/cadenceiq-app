@@ -25,8 +25,18 @@ enum TrainingSport {
   IconData get icon => switch (this) {
     TrainingSport.cycling => Icons.directions_bike,
     TrainingSport.running => Icons.directions_run,
-    TrainingSport.swimming => Icons.pool,
+    TrainingSport.swimming => Icons.waves,
   };
+
+  IconData get iconOutlined => switch (this) {
+    TrainingSport.cycling => Icons.directions_bike_outlined,
+    TrainingSport.running => Icons.directions_run_outlined,
+    TrainingSport.swimming => Icons.waves_outlined,
+  };
+
+  /// Bottom nav and empty states: represents rides, runs, and swims together.
+  static const IconData allActivitiesIcon = Icons.sports;
+  static const IconData allActivitiesIconOutlined = Icons.sports_outlined;
 
   Color get accentColor => switch (this) {
     TrainingSport.cycling => AppColors.primary,

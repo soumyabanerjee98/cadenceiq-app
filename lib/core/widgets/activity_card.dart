@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cadenceiq/models/activity.dart';
+import 'package:cadenceiq/models/sport.dart';
 
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
@@ -22,7 +23,7 @@ class ActivityCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              _ZoneIndicator(zone: activity.zone),
+              _ActivitySportBadge(sport: activity.sport, zone: activity.zone),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -30,12 +31,6 @@ class ActivityCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          activity.sport.icon,
-                          size: 16,
-                          color: activity.sport.accentColor,
-                        ),
-                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             activity.name,
@@ -85,11 +80,13 @@ class ActivityCard extends StatelessWidget {
   }
 }
 
-class _ZoneIndicator extends StatelessWidget {
-  const _ZoneIndicator({required this.zone});
+class _ActivitySportBadge extends StatelessWidget {
+  const _ActivitySportBadge({required this.sport, required this.zone});
+
+  final TrainingSport sport;
   final TrainingZone zone;
 
-  Color get _color => switch (zone) {
+  Color get _zoneColor => switch (zone) {
     TrainingZone.z1 => AppColors.zone1,
     TrainingZone.z2 => AppColors.zone2,
     TrainingZone.z3 => AppColors.zone3,
@@ -103,18 +100,24 @@ class _ZoneIndicator extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: _color.withValues(alpha: 0.15),
+        color: sport.accentColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _zoneColor.withValues(alpha: 0.35)),
       ),
-      child: Center(
-        child: Text(
-          zone.name.toUpperCase(),
-          style: TextStyle(
-            color: _color,
-            fontWeight: FontWeight.w800,
-            fontSize: 11,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(sport.icon, size: 20, color: sport.accentColor),
+          Text(
+            zone.name.toUpperCase(),
+            style: TextStyle(
+              color: _zoneColor,
+              fontWeight: FontWeight.w800,
+              fontSize: 9,
+              height: 1,
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

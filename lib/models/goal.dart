@@ -113,7 +113,7 @@ Color planColor(PlanType type) {
 }
 
 IconData sportIcon(TrainingSport? sport) {
-  return sport?.icon ?? Icons.directions_bike;
+  return sport?.icon ?? TrainingSport.allActivitiesIcon;
 }
 
 IconData planIcon(PlanType type, {TrainingSport? sport}) {
@@ -126,7 +126,7 @@ IconData planIcon(PlanType type, {TrainingSport? sport}) {
     case PlanType.recovery:
       return Icons.favorite;
     case PlanType.easy:
-      return Icons.directions_bike;
+      return Icons.trending_flat;
     case PlanType.endurance:
       return Icons.route;
     case PlanType.tempo:

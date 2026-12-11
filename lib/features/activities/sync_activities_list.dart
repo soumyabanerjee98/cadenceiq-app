@@ -6,6 +6,7 @@ import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
 import 'package:cadenceiq/models/activity.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:cadenceiq/services/repo/activity_repo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -183,7 +184,7 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
                 child: EmptyStateWidget(
                   title: 'No activities found!',
                   message: 'Start recording activities on Strava.',
-                  icon: Icons.directions_bike_outlined,
+                  icon: TrainingSport.allActivitiesIconOutlined,
                 ),
               )
             else

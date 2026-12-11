@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:cadenceiq/models/sport.dart';
+
 import '../theme/app_colors.dart';
 import 'safe_page.dart';
 
@@ -36,11 +38,11 @@ class CadenceBottomNav extends StatelessWidget {
         ),
         NavigationDestination(
           icon: Icon(
-            Icons.directions_bike_outlined,
+            TrainingSport.allActivitiesIconOutlined,
             color: AppColors.textTertiaryOf(context),
           ),
           selectedIcon: const Icon(
-            Icons.directions_bike,
+            TrainingSport.allActivitiesIcon,
             color: AppColors.primary,
           ),
           label: 'Activities',

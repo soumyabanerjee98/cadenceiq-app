@@ -83,7 +83,7 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
                   title: 'No activities yet!',
                   message:
                       'Your rides, runs, and swims will appear here once recorded.',
-                  icon: Icons.directions_bike_outlined,
+                  icon: TrainingSport.allActivitiesIconOutlined,
                 ),
               )
             else
@@ -233,12 +233,15 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
               children: [
                 _FilterChip(
                   label: 'All sports',
+                  icon: TrainingSport.allActivitiesIconOutlined,
                   selected: provider.sportFilter == null,
                   onTap: () => provider.setSportFilter(null),
                 ),
                 ...TrainingSport.values.map(
                   (s) => _FilterChip(
                     label: s.label,
+                    icon: s.iconOutlined,
+                    iconColor: s.accentColor,
                     selected: provider.sportFilter == s,
                     onTap: () => provider.setSportFilter(s),
                   ),
@@ -262,11 +265,15 @@ class _FilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.icon,
+    this.iconColor,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -276,11 +283,28 @@ class _FilterChip extends StatelessWidget {
         scale: selected ? 1.05 : 1,
         duration: AppAnimations.fast,
         child: FilterChip(
-          label: Text(label),
+          showCheckmark: icon == null,
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 18,
+                  color: selected
+                      ? (iconColor ?? AppColors.primary)
+                      : iconColor ?? AppColors.textSecondaryOf(context),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(label),
+            ],
+          ),
           selected: selected,
           onSelected: (_) => onTap(),
-          selectedColor: AppColors.primary.withValues(alpha: 0.15),
-          checkmarkColor: AppColors.primary,
+          selectedColor: (iconColor ?? AppColors.primary).withValues(alpha: 0.15),
+          checkmarkColor: iconColor ?? AppColors.primary,
+          backgroundColor: Colors.transparent,
         ),
       ),
     );

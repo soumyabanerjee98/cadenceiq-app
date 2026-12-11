@@ -152,11 +152,30 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                 padding: EdgeInsets.all(padding),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    Text(
-                      '${activity.zoneLabel} · ${Formatters.date(activity.date)}',
-                      style: TextStyle(
-                        color: AppColors.textSecondaryOf(context),
-                      ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Icon(
+                          activity.sport.icon,
+                          size: 18,
+                          color: activity.sport.accentColor,
+                        ),
+                        Text(
+                          activity.sport.label,
+                          style: TextStyle(
+                            color: activity.sport.accentColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '· ${activity.zoneLabel} · ${Formatters.date(activity.date)}',
+                          style: TextStyle(
+                            color: AppColors.textSecondaryOf(context),
+                          ),
+                        ),
+                      ],
                     ),
                     if (activity.maxHr == null || activity.avgHr == null)
                       WarningCard(
