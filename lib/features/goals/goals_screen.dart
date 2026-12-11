@@ -4,7 +4,6 @@ import 'package:cadenceiq/core/utils/app_animations.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
-import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/floating_action_button.dart';
 import 'package:cadenceiq/core/widgets/goal_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
@@ -119,12 +118,9 @@ class _GoalsScreenState extends State<GoalsScreen>
     return PrimaryScrollController(
       controller: _scrollController,
       child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Scrollbar(
-              controller: _scrollController,
-              child: NestedScrollView(
+        body: Scrollbar(
+          controller: _scrollController,
+          child: NestedScrollView(
                 controller: _scrollController,
                 headerSliverBuilder: (_, __) => [
           SliverToBoxAdapter(
@@ -164,9 +160,6 @@ class _GoalsScreenState extends State<GoalsScreen>
                   ],
                 ),
               ),
-            ),
-            const ProgressiveStatusBarFade.overlay(),
-          ],
         ),
         floatingActionButton: goal.activeGoal == null
             ? AppFAB.extended(

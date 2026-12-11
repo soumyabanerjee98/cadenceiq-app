@@ -21,6 +21,8 @@ class CreditsScreen extends StatefulWidget {
 }
 
 class _CreditsScreenState extends State<CreditsScreen> {
+  String? _selectedPackId;
+
   @override
   void initState() {
     super.initState();
@@ -32,8 +34,20 @@ class _CreditsScreenState extends State<CreditsScreen> {
     });
   }
 
-  Future<void> _buy(String packId) async {
+  String? _resolvedSelectedPackId(List<CreditPack> packs) {
+    if (packs.isEmpty) return null;
+    if (_selectedPackId != null &&
+        packs.any((pack) => pack.id == _selectedPackId)) {
+      return _selectedPackId;
+    }
+    return packs.first.id;
+  }
+
+  Future<void> _buySelected() async {
     final credits = context.read<CreditsProvider>();
+    final packId = _resolvedSelectedPackId(credits.packs);
+    if (packId == null) return;
+
     final ok = await credits.purchasePack(packId);
     if (!mounted) return;
     if (!ok && credits.errorMessage != null) {
@@ -49,9 +63,26 @@ class _CreditsScreenState extends State<CreditsScreen> {
   Widget build(BuildContext context) {
     final credits = context.watch<CreditsProvider>();
     final padding = Responsive.horizontalPadding(context);
+    final selectedPackId = _resolvedSelectedPackId(credits.packs);
+    final hasPacks = credits.packs.isNotEmpty;
 
     return Scaffold(
       appBar: const CadenceAppBar(showBack: true, title: 'AI Credits'),
+      bottomNavigationBar: hasPacks
+          ? SafeArea(
+              minimum: EdgeInsets.fromLTRB(padding, 8, padding, 16),
+              child: PrimaryButton(
+                label: 'Proceed to checkout',
+                icon: Icons.shopping_cart_outlined,
+                ai: true,
+                isLoading: credits.isPurchasing,
+                onPressed:
+                    credits.isPurchasing || selectedPackId == null
+                        ? null
+                        : _buySelected,
+              ),
+            )
+          : null,
       body: SafePage(
         bottom: false,
         child: credits.isLoading && credits.packs.isEmpty
@@ -62,103 +93,151 @@ class _CreditsScreenState extends State<CreditsScreen> {
                     bottom: BottomPadding.of(context, minimum: padding),
                   ),
                   children: [
-                  Card(
-                    child: ListTile(
-                      leading: Icon(Icons.auto_awesome, color: AppColors.ai),
-                      title: const Text('Current balance'),
-                      trailing: Text(
-                        credits.balance.humanizedCount(),
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.ai,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(Icons.auto_awesome, color: AppColors.ai),
+                        title: const Text('Current balance'),
+                        trailing: Text(
+                          credits.balance.humanizedCount(),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.ai,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'AI features use credits. Cached results are not charged again.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondaryOf(context),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Credit packs',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ...credits.packs.map((pack) => _PackCard(
-                    pack: pack,
-                    loading: credits.isPurchasing,
-                    onBuy: () => _buy(pack.id),
-                  )),
-                  if (credits.purchases.isNotEmpty) ...[
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 8),
                     Text(
-                      'Purchase history',
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      'AI features use credits. Cached results are not charged again.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondaryOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Credit packs',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    ...credits.purchases.map(_PurchaseTile.new),
+                    if (credits.packs.isEmpty)
+                      Text(
+                        'No packs available right now.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondaryOf(context),
+                        ),
+                      )
+                    else
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < credits.packs.length; i++) ...[
+                              if (i > 0) SizedBox(width: padding / 2),
+                              Expanded(
+                                child: _PackColumnCard(
+                                  pack: credits.packs[i],
+                                  selected:
+                                      credits.packs[i].id == selectedPackId,
+                                  onTap: () {
+                                    setState(
+                                      () => _selectedPackId =
+                                          credits.packs[i].id,
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    if (credits.purchases.isNotEmpty) ...[
+                      const SizedBox(height: 28),
+                      Text(
+                        'Purchase history',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 12),
+                      ...credits.purchases.map(_PurchaseTile.new),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
       ),
     );
   }
 }
 
-class _PackCard extends StatelessWidget {
-  const _PackCard({
+class _PackColumnCard extends StatelessWidget {
+  const _PackColumnCard({
     required this.pack,
-    required this.loading,
-    required this.onBuy,
+    required this.selected,
+    required this.onTap,
   });
 
   final CreditPack pack;
-  final bool loading;
-  final VoidCallback onBuy;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    pack.label,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    '${pack.credits.humanizedCount()} credits · ${pack.formattedPrice}',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
+    final borderColor = selected ? AppColors.ai : AppColors.borderOf(context);
+    final borderWidth = selected ? 2.0 : 1.0;
+    final background = selected
+        ? AppColors.ai.withValues(alpha: 0.08)
+        : Theme.of(context).cardColor;
+
+    return Material(
+      color: background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: borderWidth),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                pack.label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            PrimaryButton(
-              label: 'Buy',
-              isLoading: loading,
-              onPressed: loading ? null : onBuy,
-            ),
-          ],
+              const SizedBox(height: 8),
+              Text(
+                pack.credits.humanizedCount(),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: selected ? AppColors.ai : null,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                'credits',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondaryOf(context),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                pack.formattedPrice,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -14,7 +14,6 @@ import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/better_network_image.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
-import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/core/constants/app_strings.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -161,10 +160,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: RefreshIndicator(
         color: AppColors.primary,
         onRefresh: dashboard.refresh,
-        child: ProgressiveStatusBarFade(
-          child: Scrollbar(
-            controller: _scrollController,
-            child: CustomScrollView(
+        child: Scrollbar(
+          controller: _scrollController,
+          child: CustomScrollView(
               controller: _scrollController,
               slivers: [
           SliverToBoxAdapter(
@@ -596,7 +594,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SliverToBoxAdapter(child: BottomPadding()),
             ],
           ),
-        ),
         ),
       ),
     );

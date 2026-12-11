@@ -457,6 +457,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               onSelected: (_) => _toggleSport(sport),
               selectedColor: sport.accentColor.withValues(alpha: 0.15),
               checkmarkColor: sport.accentColor,
+              showCheckmark: false,
             );
           }).toList(),
         ),

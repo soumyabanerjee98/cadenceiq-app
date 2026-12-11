@@ -5,7 +5,6 @@ import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/activity_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
-import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,14 +76,11 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     return PrimaryScrollController(
       controller: _scrollController,
       child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            RefreshIndicator(
-              onRefresh: () => activity.refresh(),
-              child: Scrollbar(
-                controller: _scrollController,
-                child: CustomScrollView(
+        body: RefreshIndicator(
+          onRefresh: () => activity.refresh(),
+          child: Scrollbar(
+            controller: _scrollController,
+            child: CustomScrollView(
                   controller: _scrollController,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
@@ -144,11 +140,8 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
               ),
             const SliverToBoxAdapter(child: BottomPadding()),
                   ],
-                ),
-              ),
             ),
-            const ProgressiveStatusBarFade.overlay(),
-          ],
+          ),
         ),
       ),
     );
