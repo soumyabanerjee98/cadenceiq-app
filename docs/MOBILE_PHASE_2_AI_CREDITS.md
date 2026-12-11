@@ -6,8 +6,8 @@ AI features consume **credits**. Users receive an **initial grant on registratio
 
 ## Balance
 
-- Field on user: `aiCreditBalance` (integer).
-- Returned on **`GET /api/auth/profile`** (and on paid AI responses as `aiCreditBalance`).
+- Computed as **sum of `AiCreditLedger.delta`** for the user (purchases, signup grant, usage, refunds).
+- Returned as `aiCreditBalance` on **`GET /api/auth/profile`** (and on paid AI responses).
 
 ## Credit costs (defaults — override via server env)
 
