@@ -141,7 +141,7 @@ class CreditsProvider extends ChangeNotifier {
       if (success) {
         await pollBalanceAfterCheckout();
       }
-      rootNavigatorKey.currentContext?.go(
+      rootNavigatorKey.currentContext?.push(
         '${RoutePaths.creditsResult}?success=$success',
       );
       return success;

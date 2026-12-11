@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/num_x.dart';
 
@@ -18,6 +19,18 @@ class CreditsResultScreen extends StatefulWidget {
 
 class _CreditsResultScreenState extends State<CreditsResultScreen> {
   bool _loading = true;
+  bool _dismissed = false;
+
+  void _dismissResult() {
+    if (_dismissed || !mounted) return;
+    _dismissed = true;
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+      return;
+    }
+    router.go(RoutePaths.credits);
+  }
 
   @override
   void initState() {
@@ -34,11 +47,11 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
     }
     if (mounted) {
       setState(() => _loading = false);
-      if (widget.success) {
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) context.pop();
-        });
-      }
+      // if (widget.success) {
+      //   Future.delayed(const Duration(seconds: 2), () {
+      //     if (mounted) _dismissResult();
+      //   });
+      // }
     }
   }
 
@@ -78,7 +91,7 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () => context.pop(),
+                onPressed: _dismissResult,
                 child: const Text('Done'),
               ),
             ],
