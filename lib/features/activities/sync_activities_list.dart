@@ -157,23 +157,27 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
   @override
   Widget build(BuildContext context) {
     final padding = Responsive.horizontalPadding(context);
-    return Scaffold(
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
-        child: PrimaryButton(
-          label:
-              "Sync${selectedActivities.isNotEmpty ? " ${selectedActivities.length} " : " "}Activities",
-          // isLoading: auth.state == AuthState.loading,
-          onPressed: selectedActivities.isNotEmpty ? _sync : null,
-          isLoading: syncing,
+    return PrimaryScrollController(
+      controller: _scrollController,
+      child: Scaffold(
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: PrimaryButton(
+            label:
+                "Sync${selectedActivities.isNotEmpty ? " ${selectedActivities.length} " : " "}Activities",
+            // isLoading: auth.state == AuthState.loading,
+            onPressed: selectedActivities.isNotEmpty ? _sync : null,
+            isLoading: syncing,
+          ),
         ),
-      ),
-      body: RefreshIndicator(
-        onRefresh: refresh,
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: AlwaysScrollableScrollPhysics(),
-          slivers: [
+        body: RefreshIndicator(
+          onRefresh: refresh,
+          child: Scrollbar(
+            controller: _scrollController,
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: AlwaysScrollableScrollPhysics(),
+              slivers: [
             SliverPersistentHeader(
               pinned: true,
               delegate: ActivitiesHeaderDelegate(),
@@ -293,7 +297,9 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
                 ),
               ),
             const SliverToBoxAdapter(child: BottomPadding()),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

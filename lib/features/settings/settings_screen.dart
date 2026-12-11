@@ -15,6 +15,7 @@ import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
+import 'package:cadenceiq/providers/tab_scroll_registry.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -25,6 +26,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   PackageInfo? packageInfo;
+  final ScrollController _scrollController = ScrollController();
 
   void _callDeleteAccount() async {
     final res = await AppDialog.show(
@@ -54,12 +56,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    context.read<TabScrollRegistry>().register(
+      TabScrollRegistry.settings,
+      _scrollToTop,
+    );
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       PackageInfo info = await PackageInfo.fromPlatform();
       setState(() {
         packageInfo = info;
       });
     });
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    context.read<TabScrollRegistry>().unregister(TabScrollRegistry.settings);
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -70,9 +92,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final auth = context.watch<AuthProvider>();
     final padding = Responsive.horizontalPadding(context);
 
-    return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
+    return PrimaryScrollController(
+      controller: _scrollController,
+      child: Scaffold(
+        body: Scrollbar(
+          controller: _scrollController,
+          child: ListView(
+            controller: _scrollController,
+            padding: EdgeInsets.fromLTRB(
           padding,
           16,
           padding,
@@ -214,7 +241,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             paddingDisable: true,
             danger: true,
           ),
-        ],
+          ],
+          ),
+        ),
       ),
     );
   }

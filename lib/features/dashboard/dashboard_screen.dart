@@ -12,6 +12,7 @@ import 'package:collection/collection.dart';
 import 'package:cadenceiq/core/utils/date.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
+import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/core/constants/app_strings.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -36,6 +37,7 @@ import 'package:cadenceiq/core/widgets/metric_card.dart';
 import 'package:cadenceiq/core/widgets/progress_card.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
+import 'package:cadenceiq/providers/tab_scroll_registry.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -53,6 +55,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool loading = false;
   AthleteExperience? _experience;
   final ActivityRepository _repository = ActivityRepository();
+  final ScrollController _scrollController = ScrollController();
 
   Future<void> _loadExperience() async {
     final res = await _repository.fetchExperienceLevel();
@@ -107,8 +110,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     activity = context.read<ActivityProvider>();
     tagline = getRandomGoalTagline();
     super.initState();
+    context.read<TabScrollRegistry>().register(
+      TabScrollRegistry.dashboard,
+      _scrollToTop,
+    );
     dashboard.refresh(hardRefresh: true);
     _loadExperience();
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    context.read<TabScrollRegistry>().unregister(TabScrollRegistry.dashboard);
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -131,11 +154,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     if (user == null || dashboard.isLoading) return AppLoading();
 
-    return RefreshIndicator(
-      color: AppColors.primary,
-      onRefresh: dashboard.refresh,
-      child: CustomScrollView(
-        slivers: [
+    return PrimaryScrollController(
+      controller: _scrollController,
+      child: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: dashboard.refresh,
+        child: ProgressiveStatusBarFade(
+          child: Scrollbar(
+            controller: _scrollController,
+            child: CustomScrollView(
+              controller: _scrollController,
+              slivers: [
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(padding, 16, padding, 0),
@@ -587,7 +616,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SliverToBoxAdapter(child: BottomPadding()),
-        ],
+            ],
+          ),
+        ),
+        ),
       ),
     );
   }

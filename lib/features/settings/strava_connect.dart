@@ -116,8 +116,9 @@ class _StravaConnectState extends State<StravaConnect> {
       ),
       body: SafePage(
         bottom: false,
-        child: ListView(
-          padding: EdgeInsets.all(padding).copyWith(
+        child: Scrollbar(
+          child: ListView(
+            padding: EdgeInsets.all(padding).copyWith(
             bottom: BottomPadding.of(context, minimum: padding),
           ),
           children: [
@@ -153,6 +154,7 @@ class _StravaConnectState extends State<StravaConnect> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
+          ),
         ),
       ),
     );

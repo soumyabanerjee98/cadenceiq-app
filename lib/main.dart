@@ -15,6 +15,7 @@ import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
+import 'package:cadenceiq/providers/tab_scroll_registry.dart';
 import 'package:cadenceiq/core/widgets/friendly_error_view.dart';
 
 void main() async {
@@ -48,6 +49,7 @@ class CadenceIQApp extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => CreditsProvider()),
           ChangeNotifierProvider(create: (_) => ActivityProvider()),
           ChangeNotifierProvider(create: (_) => GoalProvider()),
+          Provider(create: (_) => TabScrollRegistry()),
         ],
         child: Consumer<SettingsProvider>(
           builder: (context, settings, _) {

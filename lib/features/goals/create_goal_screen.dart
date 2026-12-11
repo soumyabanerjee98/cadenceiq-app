@@ -382,12 +382,13 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
         );
     return Form(
       key: _formKey,
-      child: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.all(padding).copyWith(
-          bottom: BottomPadding.of(context, minimum: padding),
-        ),
-        children: [
+      child: Scrollbar(
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.all(padding).copyWith(
+            bottom: BottomPadding.of(context, minimum: padding),
+          ),
+          children: [
           Text.rich(
             TextSpan(
               text: "Tell us about your goal and our ",
@@ -678,6 +679,7 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           }).toList(),
         ),
         ],
+        ),
       ),
     );
   }
@@ -745,14 +747,15 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
           height: 1.5,
           fontWeight: FontWeight.w600,
         );
-    return ListView(
-      padding: EdgeInsets.all(padding).copyWith(
-        bottom: BottomPadding.of(context, minimum: padding),
-      ),
-      children: [
-        Text.rich(
-          TextSpan(
-            text: "Here is your ",
+    return Scrollbar(
+      child: ListView(
+        padding: EdgeInsets.all(padding).copyWith(
+          bottom: BottomPadding.of(context, minimum: padding),
+        ),
+        children: [
+          Text.rich(
+            TextSpan(
+              text: "Here is your ",
             children: [
               TextSpan(text: "tailored plan ", style: highlight),
               TextSpan(
@@ -795,7 +798,8 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
               const AiCreditHint(cost: AiCreditCosts.coachInsight),
             ],
           ),
-      ],
+        ],
+      ),
     );
   }
 

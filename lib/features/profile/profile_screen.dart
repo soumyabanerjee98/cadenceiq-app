@@ -39,8 +39,9 @@ class ProfileScreen extends StatelessWidget {
       ),
       body: SafePage(
         bottom: false,
-        child: ListView(
-          padding: EdgeInsets.all(padding).copyWith(
+        child: Scrollbar(
+          child: ListView(
+            padding: EdgeInsets.all(padding).copyWith(
             bottom: BottomPadding.of(context, minimum: padding),
           ),
           children: [
@@ -195,6 +196,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 32),
           ],
+          ),
         ),
       ),
     );

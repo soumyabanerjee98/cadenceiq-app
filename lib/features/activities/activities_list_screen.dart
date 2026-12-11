@@ -5,6 +5,7 @@ import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/activity_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
+import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:cadenceiq/models/activity.dart';
 import 'package:cadenceiq/models/sport.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
+import 'package:cadenceiq/providers/tab_scroll_registry.dart';
 
 class ActivitiesListScreen extends StatefulWidget {
   const ActivitiesListScreen({super.key});
@@ -42,10 +44,24 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     super.initState();
     activity = context.read<ActivityProvider>();
     _scrollController.addListener(_onScroll);
+    context.read<TabScrollRegistry>().register(
+      TabScrollRegistry.activities,
+      _scrollToTop,
+    );
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
   void dispose() {
+    context.read<TabScrollRegistry>().unregister(TabScrollRegistry.activities);
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -61,14 +77,19 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     return PrimaryScrollController(
       controller: _scrollController,
       child: Scaffold(
-        body: RefreshIndicator(
-          onRefresh: () => activity.refresh(),
-          child: Scrollbar(
-            controller: _scrollController,
-            child: CustomScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            RefreshIndicator(
+              onRefresh: () => activity.refresh(),
+              child: Scrollbar(
+                controller: _scrollController,
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
             SliverPersistentHeader(
               pinned: true,
               delegate: ActivitiesHeaderDelegate(dashboard: dashboard),
@@ -122,9 +143,12 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
                 ),
               ),
             const SliverToBoxAdapter(child: BottomPadding()),
-          ],
+                  ],
+                ),
+              ),
             ),
-          ),
+            const ProgressiveStatusBarFade.overlay(),
+          ],
         ),
       ),
     );
@@ -156,105 +180,124 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
 
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
-      padding: EdgeInsets.fromLTRB(padding, 16, padding, 12),
+      padding: const EdgeInsets.only(top: 16, bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Activities',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: padding),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Activities',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              IconButton(
-                constraints: BoxConstraints(),
-                style: IconButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  tapTargetSize:
-                      MaterialTapTargetSize.shrinkWrap, // Shrinks hit test area
-                ),
-                onPressed: dashboard.user?.stravaConnected == true
-                    ? () async {
-                        final res = await context.push<bool>(
-                          RoutePaths.syncActivity,
-                        );
-                        if (res == true) {
-                          provider.refresh();
+                IconButton(
+                  constraints: BoxConstraints(),
+                  style: IconButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize
+                        .shrinkWrap, // Shrinks hit test area
+                  ),
+                  onPressed: dashboard.user?.stravaConnected == true
+                      ? () async {
+                          final res = await context.push<bool>(
+                            RoutePaths.syncActivity,
+                          );
+                          if (res == true) {
+                            provider.refresh();
+                          }
                         }
-                      }
-                    : null,
-                icon: Icon(
-                  dashboard.user?.stravaConnected == true
-                      ? Icons.sync_rounded
-                      : Icons.sync_lock_rounded,
-                  color: dashboard.user?.stravaConnected == true
-                      ? AppColors.primary
-                      : AppColors.warning,
+                      : null,
+                  icon: Icon(
+                    dashboard.user?.stravaConnected == true
+                        ? Icons.sync_rounded
+                        : Icons.sync_lock_rounded,
+                    color: dashboard.user?.stravaConnected == true
+                        ? AppColors.primary
+                        : AppColors.warning,
+                  ),
+                  tooltip: dashboard.user?.stravaConnected == true
+                      ? "Sync New Activities"
+                      : "Strava Not Connected",
                 ),
-                tooltip: dashboard.user?.stravaConnected == true
-                    ? "Sync New Activities"
-                    : "Strava Not Connected",
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           if (dashboard.user?.stravaConnected == false)
-            WarningCard(
-              message: "Strava not connected!",
-              action: () => context.push(RoutePaths.connectStrava),
-              actionText: "Connect",
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: padding),
+              child: WarningCard(
+                message: "Strava not connected!",
+                action: () => context.push(RoutePaths.connectStrava),
+                actionText: "Connect",
+              ),
             ),
-          TextField(
-            decoration: const InputDecoration(
-              hintText: 'Search activities...',
-              prefixIcon: Icon(Icons.search),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: padding),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Search activities...',
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: provider.setSearch,
             ),
-            onChanged: provider.setSearch,
           ),
           const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _FilterChip(
-                  label: 'All',
-                  selected: provider.zoneFilter == null,
-                  onTap: () => provider.setZoneFilter(null),
-                ),
-                ...TrainingZone.values.map(
-                  (z) => _FilterChip(
-                    label: z.name.toUpperCase(),
-                    selected: provider.zoneFilter == z,
-                    onTap: () => provider.setZoneFilter(z),
+          _FadingHorizontalScroll(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: padding),
+              child: Row(
+                children: [
+                  _FilterChip(
+                    key: const ValueKey<String>('zone-all'),
+                    label: 'All',
+                    selected: provider.zoneFilter == null,
+                    onTap: () => provider.setZoneFilter(null),
                   ),
-                ),
-              ],
+                  ...TrainingZone.values.map(
+                    (z) => _FilterChip(
+                      key: ValueKey<TrainingZone>(z),
+                      label: z.name.toUpperCase(),
+                      selected: provider.zoneFilter == z,
+                      onTap: () => provider.setZoneFilter(z),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _FilterChip(
-                  label: 'All sports',
-                  icon: TrainingSport.allActivitiesIconOutlined,
-                  selected: provider.sportFilter == null,
-                  onTap: () => provider.setSportFilter(null),
-                ),
-                ...TrainingSport.values.map(
-                  (s) => _FilterChip(
-                    label: s.label,
-                    icon: s.iconOutlined,
-                    iconColor: s.accentColor,
-                    selected: provider.sportFilter == s,
-                    onTap: () => provider.setSportFilter(s),
+          _FadingHorizontalScroll(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: padding),
+              child: Row(
+                children: [
+                  _FilterChip(
+                    key: const ValueKey<String>('sport-all'),
+                    label: 'All sports',
+                    icon: TrainingSport.allActivitiesIconOutlined,
+                    selected: provider.sportFilter == null,
+                    onTap: () => provider.setSportFilter(null),
                   ),
-                ),
-              ],
+                  ...TrainingSport.values.map(
+                    (s) => _FilterChip(
+                      key: ValueKey<TrainingSport>(s),
+                      label: s.label,
+                      icon: s.iconOutlined,
+                      iconColor: s.accentColor,
+                      selected: provider.sportFilter == s,
+                      onTap: () => provider.setSportFilter(s),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -268,8 +311,40 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
+class _FadingHorizontalScroll extends StatelessWidget {
+  const _FadingHorizontalScroll({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final fadeStart = isRtl;
+    final fadeEnd = !isRtl;
+
+    return ShaderMask(
+      shaderCallback: (Rect bounds) {
+        return LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            fadeStart ? const Color(0x00FFFFFF) : const Color(0xFFFFFFFF),
+            const Color(0xFFFFFFFF),
+            const Color(0xFFFFFFFF),
+            fadeEnd ? const Color(0x00FFFFFF) : const Color(0xFFFFFFFF),
+          ],
+          stops: const [0.0, 0.0, 0.88, 1.0],
+        ).createShader(bounds);
+      },
+      blendMode: BlendMode.dstIn,
+      child: child,
+    );
+  }
+}
+
 class _FilterChip extends StatelessWidget {
   const _FilterChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -283,37 +358,52 @@ class _FilterChip extends StatelessWidget {
   final IconData? icon;
   final Color? iconColor;
 
+  void _onSelected(BuildContext chipContext) {
+    onTap();
+    Scrollable.ensureVisible(
+      chipContext,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: AnimatedScale(
-        scale: selected ? 1.05 : 1,
-        duration: AppAnimations.fast,
-        child: FilterChip(
-          showCheckmark: icon == null,
-          label: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 18,
-                  color: selected
-                      ? (iconColor ?? AppColors.primary)
-                      : iconColor ?? AppColors.textSecondaryOf(context),
-                ),
-                const SizedBox(width: 6),
-              ],
-              Text(label),
-            ],
-          ),
-          selected: selected,
-          onSelected: (_) => onTap(),
-          selectedColor: (iconColor ?? AppColors.primary).withValues(alpha: 0.15),
-          checkmarkColor: iconColor ?? AppColors.primary,
-          backgroundColor: Colors.transparent,
-        ),
+      child: Builder(
+        builder: (chipContext) {
+          return AnimatedScale(
+            scale: selected ? 1.05 : 1,
+            duration: AppAnimations.fast,
+            child: FilterChip(
+              showCheckmark: icon == null,
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(
+                      icon,
+                      size: 18,
+                      color: selected
+                          ? (iconColor ?? AppColors.primary)
+                          : iconColor ?? AppColors.textSecondaryOf(context),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(label),
+                ],
+              ),
+              selected: selected,
+              onSelected: (_) => _onSelected(chipContext),
+              selectedColor:
+                  (iconColor ?? AppColors.primary).withValues(alpha: 0.15),
+              checkmarkColor: iconColor ?? AppColors.primary,
+              backgroundColor: Colors.transparent,
+            ),
+          );
+        },
       ),
     );
   }

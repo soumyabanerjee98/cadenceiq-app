@@ -110,8 +110,9 @@ class _GoalDetailsState extends State<GoalDetails> {
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: goal.getCurrentGoal,
-      child: ListView(
-        padding: EdgeInsets.all(padding).copyWith(
+      child: Scrollbar(
+        child: ListView(
+          padding: EdgeInsets.all(padding).copyWith(
           bottom: BottomPadding.of(context, minimum: padding),
         ),
         children: [
@@ -146,6 +147,7 @@ class _GoalDetailsState extends State<GoalDetails> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

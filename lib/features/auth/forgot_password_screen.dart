@@ -93,12 +93,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         bottom: false,
         child: Responsive.centeredContent(
           context: context,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.all(padding).copyWith(
-              bottom: BottomPadding.of(context, minimum: padding),
-            ),
-            child: Form(
+          child: Scrollbar(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.all(padding).copyWith(
+                bottom: BottomPadding.of(context, minimum: padding),
+              ),
+              child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,6 +153,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),

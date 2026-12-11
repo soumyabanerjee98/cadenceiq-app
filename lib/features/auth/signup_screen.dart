@@ -119,12 +119,13 @@ class _SignupScreenState extends State<SignupScreen> {
         bottom: false,
         child: Responsive.centeredContent(
           context: context,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.all(padding).copyWith(
-              bottom: BottomPadding.of(context, minimum: padding),
-            ),
-            child: Form(
+          child: Scrollbar(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.all(padding).copyWith(
+                bottom: BottomPadding.of(context, minimum: padding),
+              ),
+              child: Form(
               key: _formKey,
               child: Column(
                 children: [
@@ -240,6 +241,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:cadenceiq/core/utils/app_animations.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
+import 'package:cadenceiq/core/widgets/progressive_status_bar_fade.dart';
 import 'package:cadenceiq/core/widgets/floating_action_button.dart';
 import 'package:cadenceiq/core/widgets/goal_card.dart';
 import 'package:cadenceiq/core/widgets/state_widgets.dart';
@@ -18,6 +19,7 @@ import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/models/goal.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
+import 'package:cadenceiq/providers/tab_scroll_registry.dart';
 
 class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
@@ -33,6 +35,7 @@ class _GoalsScreenState extends State<GoalsScreen>
   bool loading = false;
   AthleteExperience? _experience;
   final ActivityRepository _repository = ActivityRepository();
+  final ScrollController _scrollController = ScrollController();
 
   Future<void> _loadExperience() async {
     final res = await _repository.fetchExperienceLevel();
@@ -80,11 +83,26 @@ class _GoalsScreenState extends State<GoalsScreen>
     super.initState();
     goal = context.read<GoalProvider>();
     _tabController = TabController(length: 2, vsync: this);
+    context.read<TabScrollRegistry>().register(
+      TabScrollRegistry.goals,
+      _scrollToTop,
+    );
     _loadExperience();
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
   void dispose() {
+    context.read<TabScrollRegistry>().unregister(TabScrollRegistry.goals);
+    _scrollController.dispose();
     _tabController.dispose();
     super.dispose();
   }
@@ -98,9 +116,17 @@ class _GoalsScreenState extends State<GoalsScreen>
       return const Scaffold(body: SkeletonList());
     }
 
-    return Scaffold(
-      body: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
+    return PrimaryScrollController(
+      controller: _scrollController,
+      child: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Scrollbar(
+              controller: _scrollController,
+              child: NestedScrollView(
+                controller: _scrollController,
+                headerSliverBuilder: (_, __) => [
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(padding, AppSpacing.lg, padding, 0),
@@ -130,22 +156,27 @@ class _GoalsScreenState extends State<GoalsScreen>
             ),
           ),
         ],
-        body: TabBarView(
-          controller: _tabController,
-          children: [
-            _GoalDetails(goal: goal.activeGoal, experience: _experience),
-            _GoalList(goals: goal.pastGoals, padding: padding),
+                body: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _GoalDetails(goal: goal.activeGoal, experience: _experience),
+                    _GoalList(goals: goal.pastGoals, padding: padding),
+                  ],
+                ),
+              ),
+            ),
+            const ProgressiveStatusBarFade.overlay(),
           ],
         ),
+        floatingActionButton: goal.activeGoal == null
+            ? AppFAB.extended(
+                icon: Icons.add,
+                label: 'Create Goal',
+                isLoading: loading,
+                onPressed: _navigateToGoal,
+              )
+            : null,
       ),
-      floatingActionButton: goal.activeGoal == null
-          ? AppFAB.extended(
-              icon: Icons.add,
-              label: 'Create Goal',
-              isLoading: loading,
-              onPressed: _navigateToGoal,
-            )
-          : null,
     );
   }
 }

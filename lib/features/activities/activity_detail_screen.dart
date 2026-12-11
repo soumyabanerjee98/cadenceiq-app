@@ -117,8 +117,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
         body: SafePage(
           top: false,
           bottom: false,
-          child: CustomScrollView(
-            slivers: [
+          child: Scrollbar(
+            child: CustomScrollView(
+              slivers: [
               SliverAppBar(
                 expandedHeight: MediaQuery.of(context).size.height * 0.4,
                 pinned: true,
@@ -287,7 +288,8 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                 ),
               ),
               const SliverToBoxAdapter(child: BottomPadding()),
-            ],
+              ],
+            ),
           ),
         ),
       ),

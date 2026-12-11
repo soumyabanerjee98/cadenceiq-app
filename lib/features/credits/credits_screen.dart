@@ -55,11 +55,12 @@ class _CreditsScreenState extends State<CreditsScreen> {
         bottom: false,
         child: credits.isLoading && credits.packs.isEmpty
             ? const AppLoading()
-            : ListView(
-                padding: EdgeInsets.all(padding).copyWith(
-                  bottom: BottomPadding.of(context, minimum: padding),
-                ),
-                children: [
+            : Scrollbar(
+                child: ListView(
+                  padding: EdgeInsets.all(padding).copyWith(
+                    bottom: BottomPadding.of(context, minimum: padding),
+                  ),
+                  children: [
                   Card(
                     child: ListTile(
                       leading: Icon(Icons.auto_awesome, color: AppColors.ai),
@@ -106,6 +107,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
                   ],
                 ],
               ),
+            ),
       ),
     );
   }

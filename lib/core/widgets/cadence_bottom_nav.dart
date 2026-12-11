@@ -1,4 +1,5 @@
 import 'package:cadenceiq/providers/dashboard_provider.dart';
+import 'package:cadenceiq/providers/tab_scroll_registry.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -24,10 +25,11 @@ class CadenceBottomNav extends StatelessWidget {
       surfaceTintColor: Colors.transparent,
       onDestinationSelected: (index) {
         HapticFeedback.selectionClick();
-        navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        );
+        if (index == navigationShell.currentIndex) {
+          context.read<TabScrollRegistry>().invoke(index);
+          return;
+        }
+        navigationShell.goBranch(index);
       },
       destinations: [
         NavigationDestination(

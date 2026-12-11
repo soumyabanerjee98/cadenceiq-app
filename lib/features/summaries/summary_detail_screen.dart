@@ -93,11 +93,12 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
             ? AppLoading()
             : summary == null
             ? Center(child: Text('Summary not found'))
-            : ListView(
-                padding: EdgeInsets.all(padding).copyWith(
-                  bottom: BottomPadding.of(context, minimum: 36),
-                ),
-                children: [
+            : Scrollbar(
+                child: ListView(
+                  padding: EdgeInsets.all(padding).copyWith(
+                    bottom: BottomPadding.of(context, minimum: 36),
+                  ),
+                  children: [
                   _OverviewHeader(summary: summary!),
                   const SizedBox(height: 20),
                   Row(
@@ -347,6 +348,7 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
                     ),
                 ],
               ),
+            ),
       ),
     );
   }

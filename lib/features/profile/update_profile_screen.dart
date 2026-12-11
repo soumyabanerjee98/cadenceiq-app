@@ -181,9 +181,10 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
       ),
       body: SafePage(
         bottom: false,
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.all(padding).copyWith(
+        child: Scrollbar(
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.all(padding).copyWith(
             bottom: BottomPadding.of(context, minimum: padding),
           ),
           children: [
@@ -327,6 +328,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
