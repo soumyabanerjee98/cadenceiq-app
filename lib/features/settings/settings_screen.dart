@@ -1,4 +1,5 @@
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
+import 'package:cadenceiq/core/widgets/spring_bottom_sheet.dart';
 import 'package:cadenceiq/core/widgets/delete_account.dart';
 import 'package:cadenceiq/core/widgets/dialog.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
@@ -45,11 +46,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _callDeleteProfileBottomSheet() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    showModalBottomSheet(
+    showSpringBottomSheet(
       context: context,
-      showDragHandle: true,
       builder: (_) {
-        return DeleteAccount();
+        return const DeleteAccount();
       },
     );
   }
@@ -252,26 +252,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showLanguagePicker(BuildContext context, SettingsProvider settings) {
     FocusManager.instance.primaryFocus?.unfocus();
-    showModalBottomSheet<void>(
+    showSpringBottomSheet<void>(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: ['English', 'Spanish', 'French', 'German']
-              .map(
-                (lang) => ListTile(
-                  title: Text(lang),
-                  trailing: settings.language == lang
-                      ? const Icon(Icons.check, color: AppColors.primary)
-                      : null,
-                  onTap: () {
-                    settings.setLanguage(lang);
-                    Navigator.pop(ctx);
-                  },
-                ),
-              )
-              .toList(),
-        ),
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...['English', 'Spanish', 'French', 'German'].map(
+            (lang) => ListTile(
+              title: Text(lang),
+              trailing: settings.language == lang
+                  ? const Icon(Icons.check, color: AppColors.primary)
+                  : null,
+              onTap: () {
+                settings.setLanguage(lang);
+                Navigator.pop(ctx);
+              },
+            ),
+          ),
+          const BottomPadding(),
+        ],
       ),
     );
   }

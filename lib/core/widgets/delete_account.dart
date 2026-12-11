@@ -2,6 +2,7 @@ import 'package:cadenceiq/core/constants/app_strings.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/text_form_field.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
@@ -51,9 +52,8 @@ class _DeleteAccountState extends State<DeleteAccount> {
   Widget build(BuildContext context) {
     auth = context.watch<AuthProvider>();
     final padding = Responsive.horizontalPadding(context);
-    return SafeArea(
-      top: false,
-      minimum: EdgeInsets.all(padding),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(padding, 16, padding, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,6 +93,7 @@ class _DeleteAccountState extends State<DeleteAccount> {
             danger: true,
             paddingDisable: true,
           ),
+          SizedBox(height: BottomPadding.of(context, minimum: padding)),
         ],
       ),
     );

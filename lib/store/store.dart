@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LocalStorage {
   static const _onboardingKey = 'onboarding_completed';
   static const _userProfileKey = 'user_profile';
+  static const String lastSeenVersionKey = 'lastSeenVersion';
 
   static Future<void> setOnboardingCompleted() async {
     final prefs = await SharedPreferences.getInstance();
@@ -30,6 +31,18 @@ class LocalStorage {
     final prefs = await SharedPreferences.getInstance();
 
     return prefs.remove(_userProfileKey);
+  }
+
+  static Future<String?> getLastSeenVersion() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    return prefs.getString(lastSeenVersionKey);
+  }
+
+  static Future<void> setLastSeenVersion(String version) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString(lastSeenVersionKey, version);
   }
 }
 

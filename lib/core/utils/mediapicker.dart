@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/widgets/bottom_padding.dart';
+import 'package:cadenceiq/core/widgets/spring_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -92,38 +94,36 @@ class MediaPicker {
 
   static Future<File?> showImagePicker(BuildContext context) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    return await showModalBottomSheet<File>(
+    return await showSpringBottomSheet<File>(
       context: context,
-      showDragHandle: true,
-      builder: (_) {
-        return SafeArea(
-          top: false,
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(
-                  Icons.photo_camera_outlined,
-                  color: AppColors.primary,
-                ),
-                title: const Text("Camera"),
-                onTap: () async {
-                  final file = await pickImageFromCamera();
-                  if (context.mounted) Navigator.pop(context, file);
-                },
+      builder: (ctx) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(
+                Icons.photo_camera_outlined,
+                color: AppColors.primary,
               ),
-              ListTile(
-                leading: const Icon(
-                  Icons.photo_library_outlined,
-                  color: AppColors.primary,
-                ),
-                title: const Text("Gallery"),
-                onTap: () async {
-                  final file = await pickImageFromGallery();
-                  if (context.mounted) Navigator.pop(context, file);
-                },
+              title: const Text('Camera'),
+              onTap: () async {
+                final file = await pickImageFromCamera();
+                if (ctx.mounted) Navigator.pop(ctx, file);
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.photo_library_outlined,
+                color: AppColors.primary,
               ),
-            ],
-          ),
+              title: const Text('Gallery'),
+              onTap: () async {
+                final file = await pickImageFromGallery();
+                if (ctx.mounted) Navigator.pop(ctx, file);
+              },
+            ),
+            const BottomPadding(),
+          ],
         );
       },
     );
