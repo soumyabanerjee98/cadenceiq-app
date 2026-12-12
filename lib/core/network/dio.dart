@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cadenceiq/core/constants/api_url.dart';
 import 'package:cadenceiq/core/network/api_interceptor.dart';
-import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/models/credits.dart';
 import 'package:dio/dio.dart';
 
 class ServerError {

@@ -53,7 +53,7 @@ class DashboardProvider extends ChangeNotifier {
       await LocalStorage.setUserProfileId(userProfile.id);
       user = userProfile;
       final ctx = rootNavigatorKey.currentContext;
-      ctx?.read<CreditsProvider>().setBalance(userProfile.aiCreditBalance);
+      ctx?.read<CreditsProvider>().setBalance(userProfile.creditBalance);
     }
   }
 }

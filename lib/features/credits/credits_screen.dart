@@ -7,8 +7,9 @@ import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
-import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
+import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -48,7 +49,9 @@ class _CreditsScreenState extends State<CreditsScreen> {
     final packId = _resolvedSelectedPackId(credits.packs);
     if (packId == null) return;
 
-    final ok = await credits.purchasePack(packId);
+    final email =
+        context.read<DashboardProvider>().user?.email ?? '';
+    final ok = await credits.purchasePack(packId, prefillEmail: email);
     if (!mounted) return;
     if (!ok && credits.errorMessage != null) {
       AppSnackbar.show(
@@ -67,12 +70,12 @@ class _CreditsScreenState extends State<CreditsScreen> {
     final hasPacks = credits.packs.isNotEmpty;
 
     return Scaffold(
-      appBar: const CadenceAppBar(showBack: true, title: 'AI Credits'),
+      appBar: const CadenceAppBar(showBack: true, title: 'Credits'),
       bottomNavigationBar: hasPacks
           ? SafeArea(
               minimum: EdgeInsets.fromLTRB(padding, 8, padding, 16),
               child: PrimaryButton(
-                label: 'Proceed to checkout',
+                label: 'Continue to payment',
                 icon: Icons.shopping_cart_outlined,
                 ai: true,
                 isLoading: credits.isPurchasing,
@@ -112,7 +115,8 @@ class _CreditsScreenState extends State<CreditsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'AI features use credits. Cached results are not charged again.',
+                      'Goal creation and AI features use credits. '
+                      'Cached AI results are not charged again.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.textSecondaryOf(context),
                       ),

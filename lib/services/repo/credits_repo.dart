@@ -49,4 +49,26 @@ class CreditsRepository {
       return dio.toApiResponse(dioErr);
     }
   }
+
+  Future<ApiResponse> verifyPayment({
+    required String purchaseId,
+    required String razorpayOrderId,
+    required String razorpayPaymentId,
+    required String razorpaySignature,
+  }) async {
+    try {
+      final res = await dio.post(
+        ApiUrl.creditsVerify,
+        data: {
+          'purchaseId': purchaseId,
+          'razorpayOrderId': razorpayOrderId,
+          'razorpayPaymentId': razorpayPaymentId,
+          'razorpaySignature': razorpaySignature,
+        },
+      );
+      return ApiResponse(statusCode: res.statusCode, response: res.data);
+    } on DioException catch (dioErr) {
+      return dio.toApiResponse(dioErr);
+    }
+  }
 }

@@ -4,7 +4,7 @@ import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
 import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
-import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/core/widgets/plan_insight_card.dart';
 import 'package:cadenceiq/core/widgets/text_form_field.dart';
 import 'package:cadenceiq/core/widgets/training_calendar.dart';
@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
@@ -20,6 +21,7 @@ import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/models/goal.dart';
 import 'package:cadenceiq/models/sport.dart';
+import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 
 class CreateGoalScreenArgs {
@@ -327,6 +329,11 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
       context.go(RoutePaths.goals);
     } else {
       if (!mounted) return;
+      final insufficient = provider.insufficientCredits;
+      if (insufficient != null) {
+        await showInsufficientCreditsSheet(context, insufficient);
+        return;
+      }
       AppSnackbar.show(
         context,
         message: GoalFormValidation.humanizeMessage(
@@ -340,16 +347,37 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
   @override
   Widget build(BuildContext context) {
     provider = context.watch<GoalProvider>();
+    final credits = context.watch<CreditsProvider>();
 
     return Scaffold(
       appBar: const CadenceAppBar(showBack: true, title: 'Create Goal'),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.all(16),
-        child: PrimaryButton(
-          label: currentPage == 0 ? 'Generate Training Plan' : 'Set Goal',
-          shine: currentPage == 0,
-          isLoading: provider.isGenerating,
-          onPressed: _action,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (currentPage == 1) ...[
+              Text(
+                'Balance: ${credits.balance.humanizedCount()} credits',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondaryOf(context),
+                ),
+              ),
+              const AiCreditHint(
+                cost: AiCreditCosts.goalCreate,
+                cachedGenerationHint: false,
+              ),
+              const SizedBox(height: 12),
+            ],
+            PrimaryButton(
+              label: currentPage == 0 ? 'Generate Training Plan' : 'Set Goal',
+              shine: currentPage == 0,
+              isLoading: provider.isGenerating,
+              onPressed: provider.isGenerating ? null : _action,
+            ),
+          ],
         ),
       ),
       body: SafePage(

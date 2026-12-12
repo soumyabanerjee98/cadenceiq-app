@@ -123,7 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           _SettingsTile(
             icon: Icons.auto_awesome,
-            title: 'AI Credits',
+            title: 'Credits',
             subtitle:
                 '${credits.balance.humanizedCount()} credits available',
             onTap: () => context.push(RoutePaths.credits),

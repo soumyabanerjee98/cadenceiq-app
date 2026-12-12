@@ -1,7 +1,7 @@
 import 'package:cadenceiq/core/navigation/app_router.dart';
 import 'package:cadenceiq/core/network/dio.dart';
 import 'package:cadenceiq/models/goal_summary.dart';
-import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/services/repo/goal_repo.dart';
@@ -159,6 +159,7 @@ class GoalProvider extends ChangeNotifier {
         target: _target!,
       );
       if (res.response != null) {
+        _applyPaidAiResponse(res.response as Map<String, dynamic>?);
         final dashboard = rootNavigatorKey.currentContext!
             .read<DashboardProvider>();
         await getCurrentGoal();
@@ -166,7 +167,7 @@ class GoalProvider extends ChangeNotifier {
         notifyListeners();
         return true;
       } else {
-        _errorMessage = res.error?.errorMessage;
+        _handleApiFailure(res);
         notifyListeners();
         return false;
       }

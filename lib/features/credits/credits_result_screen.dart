@@ -77,15 +77,14 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                widget.success ? 'Payment successful!' : 'Checkout cancelled',
+                widget.success ? 'Payment successful!' : 'Payment cancelled',
                 style: Theme.of(context).textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 widget.success
-                    ? 'Your balance is ${credits.balance.humanizedCount()} credits. '
-                        'It may take a moment to update after payment.'
+                    ? 'Your balance is ${credits.balance.humanizedCount()} credits.'
                     : 'No charges were made.',
                 textAlign: TextAlign.center,
               ),

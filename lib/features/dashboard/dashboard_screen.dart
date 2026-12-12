@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
 import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
-import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/core/widgets/ai_insight_card.dart';
 import 'package:cadenceiq/core/widgets/warning_card.dart';

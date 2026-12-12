@@ -180,7 +180,9 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
               slivers: [
             SliverPersistentHeader(
               pinned: true,
-              delegate: ActivitiesHeaderDelegate(),
+              delegate: SyncActivitiesHeaderDelegate(
+                topInset: MediaQuery.paddingOf(context).top,
+              ),
             ),
             if (loading)
               const SliverFillRemaining(child: SkeletonList())
@@ -306,12 +308,20 @@ class _SyncStravaActivityState extends State<SyncStravaActivity> {
   }
 }
 
-class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
-  @override
-  double get minExtent => kToolbarHeight * 2.6;
+class SyncActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
+  SyncActivitiesHeaderDelegate({required this.topInset});
+
+  final double topInset;
+
+  static const double _subtitleBlockHeight = 76;
+
+  double get _extent => topInset + kToolbarHeight + _subtitleBlockHeight;
 
   @override
-  double get maxExtent => kToolbarHeight * 2.6;
+  double get minExtent => _extent;
+
+  @override
+  double get maxExtent => _extent;
 
   @override
   Widget build(
@@ -321,27 +331,38 @@ class ActivitiesHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const CadenceAppBar(showBack: true, title: 'Sync New Activities'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              'Runs, rides, and swims supported by Strava are shown here. '
-              'Other activity types are skipped.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondaryOf(context),
+      child: SizedBox(
+        height: maxExtent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const CadenceAppBar(
+              showBack: true,
+              title: 'Sync New Activities',
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Text(
+                    'Runs, rides, and swims supported by Strava are shown here. '
+                    'Other activity types are skipped.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondaryOf(context),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return true;
+  bool shouldRebuild(covariant SyncActivitiesHeaderDelegate oldDelegate) {
+    return oldDelegate.topInset != topInset;
   }
 }

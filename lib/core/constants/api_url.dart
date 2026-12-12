@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 abstract final class ApiUrl {
   static final String base = kReleaseMode
       ? "https://cadenceiq.onrender.com/api"
-      : "https://912c-2409-40d0-3034-c094-49dd-88c4-aed5-cb63.ngrok-free.app/api";
+      : "https://0c76-2409-40d0-3034-c094-3d64-8e4f-d43c-1c76.ngrok-free.app/api";
 
   // auth
   static const login = '/auth/login';
@@ -41,4 +41,5 @@ abstract final class ApiUrl {
   static const creditsBalance = '/credits/balance';
   static const creditsPurchases = '/credits/purchases';
   static const creditsCheckout = '/credits/checkout';
+  static const creditsVerify = '/credits/verify';
 }

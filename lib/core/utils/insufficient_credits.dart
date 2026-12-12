@@ -2,7 +2,7 @@ import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/spring_bottom_sheet.dart';
-import 'package:cadenceiq/models/ai_credits.dart';
+import 'package:cadenceiq/models/credits.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,7 +21,7 @@ Future<void> showInsufficientCreditsSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Not enough AI credits',
+              'Not enough credits',
               style: Theme.of(ctx).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
@@ -52,14 +52,14 @@ Future<void> showInsufficientCreditsSheet(
   );
 }
 
-void applyAiCreditBalanceFromResponse(
+void applyCreditBalanceFromResponse(
   dynamic response,
   void Function(int balance) onBalance,
 ) {
   if (response is Map<String, dynamic>) {
-    final balance = response['aiCreditBalance'];
-    if (balance is num) {
-      onBalance(balance.toInt());
+    final balance = parseCreditBalance(response);
+    if (balance != null) {
+      onBalance(balance);
     }
   }
 }

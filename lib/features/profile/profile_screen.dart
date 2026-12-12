@@ -95,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                 onPressed: () => context.push(RoutePaths.credits),
                 icon: Icon(Icons.auto_awesome, color: AppColors.ai, size: 20),
                 label: Text(
-                  '${credits.balance.humanizedCount()} AI credits',
+                  '${credits.balance.humanizedCount()} credits',
                   style: TextStyle(
                     color: AppColors.ai,
                     fontWeight: FontWeight.w600,

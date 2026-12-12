@@ -1,3 +1,62 @@
+/// Reads balance from API responses (profile, paid actions). Supports rollout fallback.
+int? parseCreditBalance(Map<String, dynamic> json) {
+  final raw = json['creditBalance'] ?? json['aiCreditBalance'];
+  if (raw is num) return raw.toInt();
+  return null;
+}
+
+class CreditCheckoutResult {
+  const CreditCheckoutResult({
+    required this.purchaseId,
+    required this.razorpayOrderId,
+    required this.amount,
+    required this.currency,
+    required this.keyId,
+    required this.credits,
+    this.devMode = false,
+  });
+
+  final String purchaseId;
+  final String razorpayOrderId;
+  final int amount;
+  final String currency;
+  final String keyId;
+  final int credits;
+  final bool devMode;
+
+  factory CreditCheckoutResult.fromJson(Map<String, dynamic> json) {
+    return CreditCheckoutResult(
+      purchaseId: json['purchaseId'] as String,
+      razorpayOrderId: json['razorpayOrderId'] as String? ?? '',
+      amount: (json['amount'] as num).toInt(),
+      currency: (json['currency'] as String?) ?? 'INR',
+      keyId: json['keyId'] as String? ?? '',
+      credits: (json['credits'] as num).toInt(),
+      devMode: json['devMode'] as bool? ?? false,
+    );
+  }
+}
+
+class CreditVerifyResult {
+  const CreditVerifyResult({
+    required this.fulfilled,
+    required this.duplicate,
+    required this.credits,
+  });
+
+  final bool fulfilled;
+  final bool duplicate;
+  final int credits;
+
+  factory CreditVerifyResult.fromJson(Map<String, dynamic> json) {
+    return CreditVerifyResult(
+      fulfilled: json['fulfilled'] as bool? ?? false,
+      duplicate: json['duplicate'] as bool? ?? false,
+      credits: (json['credits'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
 class CreditPack {
   const CreditPack({
     required this.id,
@@ -87,14 +146,13 @@ class InsufficientCreditsError implements Exception {
     final data = response.data;
     if (data is Map<String, dynamic>) {
       return InsufficientCreditsError(
-        message:
-            data['message']?.toString() ?? 'Insufficient AI credits',
+        message: data['message']?.toString() ?? 'Insufficient credits',
         balance: (data['balance'] as num?)?.toInt() ?? 0,
         required: (data['required'] as num?)?.toInt() ?? 0,
       );
     }
     return const InsufficientCreditsError(
-      message: 'Insufficient AI credits',
+      message: 'Insufficient credits',
       balance: 0,
       required: 0,
     );
@@ -111,8 +169,9 @@ class DioExceptionLike {
   final dynamic data;
 }
 
-/// Default AI credit costs (server env may override).
+/// Default credit costs (server env may override).
 abstract final class AiCreditCosts {
+  static const goalCreate = 10;
   static const coachInsight = 10;
   static const dailyInsight = 5;
   static const summaryInsight = 15;
