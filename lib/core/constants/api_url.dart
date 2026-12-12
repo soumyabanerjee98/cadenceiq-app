@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 abstract final class ApiUrl {
-  static final String base = kReleaseMode
+  static final String base = (kReleaseMode || kProfileMode)
       ? "https://cadenceiq.onrender.com/api"
       : "https://0c76-2409-40d0-3034-c094-3d64-8e4f-d43c-1c76.ngrok-free.app/api";
 
