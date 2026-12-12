@@ -2,6 +2,7 @@ import 'package:cadenceiq/core/navigation/deep_link.dart';
 import 'package:cadenceiq/core/network/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -30,6 +31,7 @@ void main() async {
   final deepLinkService = DeepLinkService(router);
   await deepLinkService.initialize();
   await AppTheme.preloadGoogleFonts();
+  await initializeDateFormatting();
   runApp(CadenceIQApp(router: router));
 }
 

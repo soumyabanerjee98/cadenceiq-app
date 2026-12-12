@@ -195,7 +195,7 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
                           loading: isAILoading,
                           onPressed: isAILoading ? null : getAISummary,
                         ),
-                        const AiCreditHint(cost: AiCreditCosts.summaryInsight),
+                        const AiCreditHint(cost: CreditCosts.summaryInsight),
                       ],
                     )
                   else

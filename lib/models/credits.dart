@@ -170,7 +170,7 @@ class DioExceptionLike {
 }
 
 /// Default credit costs (server env may override).
-abstract final class AiCreditCosts {
+abstract final class CreditCosts {
   static const goalCreate = 10;
   static const coachInsight = 10;
   static const dailyInsight = 5;

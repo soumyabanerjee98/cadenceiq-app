@@ -540,7 +540,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 ? "Re-generate Daily Insight"
                                 : "Generate Daily Insight",
                           ),
-                          const AiCreditHint(cost: AiCreditCosts.dailyInsight),
+                          const AiCreditHint(cost: CreditCosts.dailyInsight),
                         ],
                       ),
                   ],
