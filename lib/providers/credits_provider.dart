@@ -6,6 +6,7 @@ import 'package:cadenceiq/services/razorpay_checkout_service.dart';
 import 'package:cadenceiq/services/repo/credits_repo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class CreditsProvider extends ChangeNotifier {
   CreditsProvider({
@@ -24,6 +25,10 @@ class CreditsProvider extends ChangeNotifier {
   bool _isPurchasing = false;
   String? _errorMessage;
   InsufficientCreditsError? _lastInsufficientCredits;
+  bool _lastPurchasePendingSync = false;
+  String? _lastConfirmedPurchaseId;
+  int? _lastPackCreditsExpected;
+  int? _balanceBeforeLastPurchase;
 
   int get balance => _balance;
   List<CreditPack> get packs => _packs;
@@ -31,6 +36,7 @@ class CreditsProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isPurchasing => _isPurchasing;
   String? get errorMessage => _errorMessage;
+  bool get lastPurchasePendingSync => _lastPurchasePendingSync;
   InsufficientCreditsError? get lastInsufficientCredits =>
       _lastInsufficientCredits;
 
@@ -49,6 +55,11 @@ class CreditsProvider extends ChangeNotifier {
 
   void clearInsufficientCredits() {
     _lastInsufficientCredits = null;
+  }
+
+  void clearLastPurchasePendingSync() {
+    _lastPurchasePendingSync = false;
+    notifyListeners();
   }
 
   void handleApiResponse(ApiResponse res) {
@@ -96,20 +107,132 @@ class CreditsProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> _pollBalanceAfterCheckout({
-    required int initialBalance,
-    int attempts = 5,
+  CreditPurchase? _purchaseById(String purchaseId) {
+    for (final p in _purchases) {
+      if (p.id == purchaseId) return p;
+    }
+    return null;
+  }
+
+  bool _isFulfillmentDetected({
+    required int balanceBefore,
+    required int packCredits,
+    required String purchaseId,
+  }) {
+    if (creditsBalanceReflectsPurchase(
+      balanceBefore: balanceBefore,
+      currentBalance: _balance,
+      packCredits: packCredits,
+    )) {
+      return true;
+    }
+    final purchase = _purchaseById(purchaseId);
+    return purchase != null && isCreditPurchasePaid(purchase);
+  }
+
+  void _applyVerifyResult(CreditVerifyResult verify) {
+    if (verify.creditBalance != null) {
+      setBalance(verify.creditBalance!);
+    }
+  }
+
+  /// Short poll after navigation to result (replication / stale read edge cases).
+  Future<void> pollUntilBalanceReflectsLastPurchase({
+    int attempts = 3,
     Duration interval = const Duration(seconds: 2),
   }) async {
-    for (var i = 0; i < attempts; i++) {
-      await Future<void>.delayed(interval);
+    final purchaseId = _lastConfirmedPurchaseId;
+    final packCredits = _lastPackCreditsExpected;
+    final balanceBefore = _balanceBeforeLastPurchase;
+    if (purchaseId == null ||
+        packCredits == null ||
+        balanceBefore == null) {
       await refreshBalance();
-      if (_balance > initialBalance) {
-        return true;
+      return;
+    }
+    for (var i = 0; i < attempts; i++) {
+      await refreshBalance();
+      await loadPurchases();
+      if (_isFulfillmentDetected(
+        balanceBefore: balanceBefore,
+        packCredits: packCredits,
+        purchaseId: purchaseId,
+      )) {
+        return;
+      }
+      if (i < attempts - 1) {
+        await Future<void>.delayed(interval);
       }
     }
-    await refreshBalance();
-    return _balance > initialBalance;
+  }
+
+  Future<PurchaseConfirmationOutcome> _confirmPurchaseAfterRazorpaySuccess({
+    required CreditCheckoutResult checkout,
+    required PaymentSuccessResponse payment,
+    required int balanceBefore,
+  }) async {
+    final orderId = payment.orderId ?? checkout.razorpayOrderId;
+    final paymentId = payment.paymentId ?? '';
+    final signature = payment.signature ?? '';
+
+    const verifyAttempts = 5;
+    var verifyDelay = const Duration(seconds: 1);
+
+    for (var i = 0; i < verifyAttempts; i++) {
+      if (i > 0) {
+        await Future<void>.delayed(verifyDelay);
+        verifyDelay = Duration(seconds: verifyDelay.inSeconds * 2);
+      }
+
+      final verifyRes = await _repository.verifyPayment(
+        purchaseId: checkout.purchaseId,
+        razorpayOrderId: orderId,
+        razorpayPaymentId: paymentId,
+        razorpaySignature: signature,
+      );
+
+      if (verifyRes.response != null) {
+        final verify = CreditVerifyResult.fromJson(
+          verifyRes.response as Map<String, dynamic>,
+        );
+        _applyVerifyResult(verify);
+        if (verify.purchaseStatus == 'failed') {
+          return PurchaseConfirmationOutcome.failed;
+        }
+        if (isCreditVerifyFulfilled(verify)) {
+          return PurchaseConfirmationOutcome.confirmed;
+        }
+      }
+    }
+
+    const pollDelays = <Duration>[
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+      Duration(seconds: 8),
+      Duration(seconds: 16),
+    ];
+
+    for (final delay in pollDelays) {
+      await Future<void>.delayed(delay);
+      await refreshBalance();
+      if (_isFulfillmentDetected(
+        balanceBefore: balanceBefore,
+        packCredits: checkout.credits,
+        purchaseId: checkout.purchaseId,
+      )) {
+        return PurchaseConfirmationOutcome.confirmed;
+      }
+      await loadPurchases();
+      if (_isFulfillmentDetected(
+        balanceBefore: balanceBefore,
+        packCredits: checkout.credits,
+        purchaseId: checkout.purchaseId,
+      )) {
+        return PurchaseConfirmationOutcome.confirmed;
+      }
+    }
+
+    return PurchaseConfirmationOutcome.pendingPaid;
   }
 
   Future<bool> purchasePack(
@@ -118,6 +241,10 @@ class CreditsProvider extends ChangeNotifier {
   }) async {
     _isPurchasing = true;
     _errorMessage = null;
+    _lastPurchasePendingSync = false;
+    _lastConfirmedPurchaseId = null;
+    _lastPackCreditsExpected = null;
+    _balanceBeforeLastPurchase = null;
     notifyListeners();
     var success = false;
     final balanceBefore = _balance;
@@ -145,31 +272,29 @@ class CreditsProvider extends ChangeNotifier {
             checkout: checkout,
             prefillEmail: prefillEmail,
           );
-          final verifyRes = await _repository.verifyPayment(
-            purchaseId: checkout.purchaseId,
-            razorpayOrderId:
-                payment.orderId ?? checkout.razorpayOrderId,
-            razorpayPaymentId: payment.paymentId ?? '',
-            razorpaySignature: payment.signature ?? '',
+          final outcome = await _confirmPurchaseAfterRazorpaySuccess(
+            checkout: checkout,
+            payment: payment,
+            balanceBefore: balanceBefore,
           );
-          if (verifyRes.response != null) {
-            final verify = CreditVerifyResult.fromJson(
-              verifyRes.response as Map<String, dynamic>,
-            );
-            success = verify.fulfilled;
-            if (!success) {
-              _errorMessage = 'Payment could not be confirmed';
-            }
-          } else {
-            _errorMessage =
-                verifyRes.error?.errorMessage ??
-                'Payment verification failed';
-            success = await _pollBalanceAfterCheckout(
-              initialBalance: balanceBefore,
-            );
-            if (success) {
+
+          switch (outcome) {
+            case PurchaseConfirmationOutcome.confirmed:
+              success = true;
               _errorMessage = null;
-            }
+            case PurchaseConfirmationOutcome.pendingPaid:
+              success = true;
+              _lastPurchasePendingSync = true;
+              _errorMessage = null;
+            case PurchaseConfirmationOutcome.failed:
+              success = false;
+              _errorMessage = 'Payment could not be confirmed';
+          }
+
+          if (success) {
+            _lastConfirmedPurchaseId = checkout.purchaseId;
+            _lastPackCreditsExpected = checkout.credits;
+            _balanceBeforeLastPurchase = balanceBefore;
           }
         } on RazorpayCheckoutCancelled {
           success = false;
@@ -185,8 +310,9 @@ class CreditsProvider extends ChangeNotifier {
         await loadPurchases();
       }
 
+      final pending = _lastPurchasePendingSync;
       rootNavigatorKey.currentContext?.push(
-        '${RoutePaths.creditsResult}?success=$success',
+        '${RoutePaths.creditsResult}?success=$success&pending=$pending',
       );
       return success;
     } catch (e) {
@@ -206,5 +332,9 @@ class CreditsProvider extends ChangeNotifier {
     _isPurchasing = false;
     _errorMessage = null;
     _lastInsufficientCredits = null;
+    _lastPurchasePendingSync = false;
+    _lastConfirmedPurchaseId = null;
+    _lastPackCreditsExpected = null;
+    _balanceBeforeLastPurchase = null;
   }
 }

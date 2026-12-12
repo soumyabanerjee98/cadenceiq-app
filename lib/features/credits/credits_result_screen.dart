@@ -9,9 +9,14 @@ import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/num_x.dart';
 
 class CreditsResultScreen extends StatefulWidget {
-  const CreditsResultScreen({super.key, required this.success});
+  const CreditsResultScreen({
+    super.key,
+    required this.success,
+    this.pendingSync = false,
+  });
 
   final bool success;
+  final bool pendingSync;
 
   @override
   State<CreditsResultScreen> createState() => _CreditsResultScreenState();
@@ -42,8 +47,11 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
     if (widget.success && mounted) {
       final credits = context.read<CreditsProvider>();
       final dashboard = context.read<DashboardProvider>();
-      await credits.refreshBalance();
+      await credits.pollUntilBalanceReflectsLastPurchase();
       await dashboard.getProfile();
+      if (mounted && !widget.pendingSync) {
+        credits.clearLastPurchasePendingSync();
+      }
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -62,6 +70,8 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
     }
 
     final credits = context.watch<CreditsProvider>();
+    final pendingMessage = widget.pendingSync ||
+        (widget.success && credits.lastPurchasePendingSync);
 
     return Scaffold(
       body: Center(
@@ -84,7 +94,9 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
               const SizedBox(height: 8),
               Text(
                 widget.success
-                    ? 'Your balance is ${credits.balance.humanizedCount()} credits.'
+                    ? pendingMessage
+                        ? 'Payment received. Credits may take a moment to appear.'
+                        : 'Your balance is ${credits.balance.humanizedCount()} credits.'
                     : 'No charges were made.',
                 textAlign: TextAlign.center,
               ),

@@ -237,6 +237,8 @@ class AppRouter {
             key: state.pageKey,
             child: CreditsResultScreen(
               success: state.uri.queryParameters['success'] == 'true',
+              pendingSync:
+                  state.uri.queryParameters['pending'] == 'true',
             ),
           ),
         ),

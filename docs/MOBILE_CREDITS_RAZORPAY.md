@@ -141,11 +141,16 @@ Response:
 {
   "fulfilled": true,
   "duplicate": false,
-  "credits": 100
+  "credits": 100,
+  "creditBalance": 150,
+  "purchaseStatus": "paid",
+  "paidAt": "2025-12-12T10:00:00.000Z"
 }
 ```
 
 Call this when the Razorpay SDK reports success so balance updates without waiting for the webhook.
+
+**Server fulfillment requirements:** see [BACKEND_CREDITS_VERIFY_FULFILLMENT.md](BACKEND_CREDITS_VERIFY_FULFILLMENT.md) (synchronous ledger + extended fields; coordinated mobile release).
 
 ## Mobile purchase flow (Razorpay SDK)
 
@@ -157,9 +162,9 @@ Call this when the Razorpay SDK reports success so balance updates without waiti
    - `amount`: `amount` (paise)
    - `currency`: `currency`
    - `prefill.email` from profile
-4. On SDK success, `POST /api/credits/verify` with payment id, order id, signature, and `purchaseId`.
-5. Refresh `GET /api/credits/balance` or profile `creditBalance`.
-6. Webhook (`payment.captured`) also fulfills on the server (idempotent — no double grant).
+4. On SDK success, run **confirmation**: retry `POST /api/credits/verify` (idempotent), apply `creditBalance` when present; if not confirmed, poll `GET /api/credits/balance` and `GET /api/credits/purchases` (match `purchaseId`, `status: paid`) with backoff for up to ~60s.
+5. Refresh balance and purchase history; navigate to result (soft success if Razorpay paid but server confirmation timed out).
+6. Webhook (`payment.captured`) also fulfills on the server (idempotent — no double grant); verify should not depend on webhook timing.
 
 Official SDK docs: [Razorpay mobile integration](https://razorpay.com/docs/payments/payment-gateway/flutter-integration/standard/integration-steps/) (Flutter); equivalent guides exist for iOS/Android native and React Native wrappers.
 

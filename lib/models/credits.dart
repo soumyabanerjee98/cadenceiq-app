@@ -37,25 +37,58 @@ class CreditCheckoutResult {
   }
 }
 
+/// Outcome of post-checkout confirmation (verify + optional polling).
+enum PurchaseConfirmationOutcome {
+  confirmed,
+  pendingPaid,
+  failed,
+}
+
 class CreditVerifyResult {
   const CreditVerifyResult({
     required this.fulfilled,
     required this.duplicate,
     required this.credits,
+    this.creditBalance,
+    this.purchaseStatus,
+    this.paidAt,
   });
 
   final bool fulfilled;
   final bool duplicate;
   final int credits;
+  final int? creditBalance;
+  final String? purchaseStatus;
+  final DateTime? paidAt;
 
   factory CreditVerifyResult.fromJson(Map<String, dynamic> json) {
     return CreditVerifyResult(
       fulfilled: json['fulfilled'] as bool? ?? false,
       duplicate: json['duplicate'] as bool? ?? false,
       credits: (json['credits'] as num?)?.toInt() ?? 0,
+      creditBalance: parseCreditBalance(json),
+      purchaseStatus: json['purchaseStatus'] as String?,
+      paidAt: json['paidAt'] != null
+          ? DateTime.tryParse(json['paidAt'] as String)
+          : null,
     );
   }
 }
+
+/// Whether verify response indicates credits were granted.
+bool isCreditVerifyFulfilled(CreditVerifyResult result) {
+  if (result.fulfilled || result.duplicate) return true;
+  return result.purchaseStatus == 'paid';
+}
+
+bool isCreditPurchasePaid(CreditPurchase purchase) => purchase.status == 'paid';
+
+bool creditsBalanceReflectsPurchase({
+  required int balanceBefore,
+  required int currentBalance,
+  required int packCredits,
+}) =>
+    currentBalance >= balanceBefore + packCredits;
 
 class CreditPack {
   const CreditPack({
