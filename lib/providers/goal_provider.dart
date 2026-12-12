@@ -5,6 +5,8 @@ import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/services/repo/goal_repo.dart';
+import 'package:cadenceiq/store/dashboard_cache.dart';
+import 'package:cadenceiq/store/store.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:cadenceiq/models/goal.dart';
@@ -63,6 +65,16 @@ class GoalProvider extends ChangeNotifier {
   Future<void> load() async {
     await getCurrentGoal();
     await getPastGoals();
+    notifyListeners();
+  }
+
+  Future<bool> loadDashboardGoal({bool saveToCache = false}) async {
+    return getCurrentGoal(silent: true, saveToCache: saveToCache);
+  }
+
+  void applyCachedActiveGoal(Goal? goal, {bool? known}) {
+    if (known == null) return;
+    _active = goal;
     notifyListeners();
   }
 
@@ -163,7 +175,7 @@ class GoalProvider extends ChangeNotifier {
         final dashboard = rootNavigatorKey.currentContext!
             .read<DashboardProvider>();
         await getCurrentGoal();
-        await dashboard.refresh();
+        await dashboard.refresh(hardRefresh: true);
         notifyListeners();
         return true;
       } else {
@@ -210,21 +222,53 @@ class GoalProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getCurrentGoal() async {
-    _isLoading = true;
-    notifyListeners();
+  Future<bool> getCurrentGoal({
+    bool silent = false,
+    bool saveToCache = false,
+  }) async {
+    if (!silent) {
+      _isLoading = true;
+      notifyListeners();
+    }
     try {
       final res = await _repository.getCurrentGoal();
       if (res.response != null) {
         _active = Goal.fromJson(res.response);
+        if (saveToCache) {
+          final profileId = await LocalStorage.getUserProfileId();
+          if (profileId != null) {
+            await DashboardCache.write(
+              profileId: profileId,
+              activeGoalJson: Map<String, dynamic>.from(
+                res.response as Map,
+              ),
+              activeGoalPresent: true,
+            );
+          }
+        }
       } else if (res.statusCode == 200) {
         _active = null;
+        if (saveToCache) {
+          final profileId = await LocalStorage.getUserProfileId();
+          if (profileId != null) {
+            await DashboardCache.write(
+              profileId: profileId,
+              activeGoalPresent: false,
+            );
+          }
+        }
       } else {
         _errorMessage = res.error?.errorMessage;
+        return false;
       }
+      return true;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!silent) {
+        _isLoading = false;
+        notifyListeners();
+      } else {
+        notifyListeners();
+      }
     }
   }
 
@@ -238,7 +282,7 @@ class GoalProvider extends ChangeNotifier {
         _active = null;
         final dashboard = rootNavigatorKey.currentContext
             ?.read<DashboardProvider>();
-        await dashboard?.refresh();
+        await dashboard?.refresh(hardRefresh: true);
         notifyListeners();
         return true;
       }

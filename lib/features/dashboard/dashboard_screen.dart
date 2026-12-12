@@ -23,7 +23,10 @@ import 'package:cadenceiq/providers/activity_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/core/widgets/athlete_experience_card.dart';
 import 'package:cadenceiq/models/athlete_experience.dart';
+import 'package:cadenceiq/services/dashboard_experience_service.dart';
 import 'package:cadenceiq/services/repo/activity_repo.dart';
+import 'package:cadenceiq/store/dashboard_cache.dart';
+import 'package:cadenceiq/store/store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -56,16 +59,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool loading = false;
   AthleteExperience? _experience;
   final ActivityRepository _repository = ActivityRepository();
+  final DashboardExperienceService _experienceService =
+      DashboardExperienceService();
   final ScrollController _scrollController = ScrollController();
 
-  Future<void> _loadExperience() async {
-    final res = await _repository.fetchExperienceLevel();
-    if (res.response != null && mounted) {
-      setState(() {
-        _experience = AthleteExperience.fromJson(
-          res.response as Map<String, dynamic>,
-        );
-      });
+  Future<void> _initExperience() async {
+    final profileId = await LocalStorage.getUserProfileId();
+    if (profileId == null) return;
+
+    final cached = await DashboardCache.read(profileId);
+    if (cached?.experience != null && mounted) {
+      setState(() => _experience = cached!.experience);
+    }
+
+    final experience = await _experienceService.fetchAndCache(
+      profileId: profileId,
+    );
+    if (experience != null && mounted) {
+      setState(() => _experience = experience);
     }
   }
 
@@ -76,17 +87,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _navigateToGoal() async {
+    if (_experience != null) {
+      context.push(
+        RoutePaths.createGoal,
+        extra: CreateGoalScreenArgs(experienceLevel: _experience!.level),
+      );
+      return;
+    }
+
     setState(() {
       loading = true;
     });
-    final res = await _repository.fetchExperienceLevel();
+    final profileId = await LocalStorage.getUserProfileId();
+    final experience = profileId != null
+        ? await _experienceService.fetchAndCache(
+            profileId: profileId,
+            force: true,
+          )
+        : null;
     setState(() {
       loading = false;
     });
-    if (res.response != null) {
-      final experience = AthleteExperience.fromJson(
-        res.response as Map<String, dynamic>,
-      );
+    if (experience != null) {
       if (mounted) {
         setState(() => _experience = experience);
         context.push(
@@ -99,7 +121,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (!mounted) return;
     AppSnackbar.show(
       context,
-      message: res.error?.errorMessage ?? "Something went wrong! Try again",
+      message: 'Something went wrong! Try again',
       status: SnackbarStatus.error,
     );
   }
@@ -115,8 +137,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       TabScrollRegistry.dashboard,
       _scrollToTop,
     );
-    dashboard.refresh(hardRefresh: true);
-    _loadExperience();
+    dashboard.refresh(background: true);
+    _initExperience();
   }
 
   void _scrollToTop() {
@@ -159,7 +181,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
       controller: _scrollController,
       child: RefreshIndicator(
         color: AppColors.primary,
-        onRefresh: dashboard.refresh,
+        onRefresh: () async {
+          await dashboard.refresh(hardRefresh: true);
+          if (!context.mounted) return;
+          final message = dashboard.refreshErrorMessage;
+          if (message != null) {
+            AppSnackbar.show(
+              context,
+              message: message,
+              status: SnackbarStatus.error,
+            );
+          }
+        },
         child: Scrollbar(
           controller: _scrollController,
           child: CustomScrollView(

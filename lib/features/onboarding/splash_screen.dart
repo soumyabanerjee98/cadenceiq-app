@@ -1,7 +1,9 @@
+import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/store/store.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/assets/precache_assets.dart';
 import 'package:cadenceiq/core/constants/app_strings.dart';
@@ -71,6 +73,11 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     if (completed == true) {
       if (profile != null) {
+        await context.read<DashboardProvider>().hydrateFromCache(
+          profile,
+          context: context,
+        );
+        if (!mounted) return;
         context.go(RoutePaths.dashboard);
       } else {
         context.go(RoutePaths.login);

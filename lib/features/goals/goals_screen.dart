@@ -87,6 +87,11 @@ class _GoalsScreenState extends State<GoalsScreen>
       _scrollToTop,
     );
     _loadExperience();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (goal.pastGoals.isEmpty && !goal.isLoading) {
+        goal.load();
+      }
+    });
   }
 
   void _scrollToTop() {
