@@ -8,6 +8,7 @@ import 'package:cadenceiq/providers/dashboard_provider.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/services/repo/auth_repo.dart';
+import 'package:cadenceiq/store/dashboard_cache.dart';
 import 'package:cadenceiq/store/store.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,10 +151,18 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void logout() async {
+    final profileId = await LocalStorage.getUserProfileId();
+    if (profileId != null) {
+      await DashboardCache.clearForProfile(profileId);
+    }
     _state = AuthState.unauthenticated;
     await LocalStorage.removeUserProfile();
     await TokenStorage.clear();
-    rootNavigatorKey.currentContext?.go(RoutePaths.login);
+    final ctx = rootNavigatorKey.currentContext;
+    if (ctx != null) {
+      cleanUpProviders(context: ctx);
+    }
+    ctx?.go(RoutePaths.login);
     notifyListeners();
   }
 
