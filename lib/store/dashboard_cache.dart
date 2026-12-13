@@ -14,7 +14,7 @@ class DashboardCache {
   static const String _cacheVersion = 'v1';
 
   static String _key(String profileId) =>
-      'dashboard_cache_$_cacheVersion_$profileId';
+      'dashboard_cache_${_cacheVersion}_$profileId';
 
   static bool isFresh(DateTime? fetchedAt, Duration ttl) {
     if (fetchedAt == null) return false;
@@ -64,9 +64,9 @@ class DashboardCache {
 
   static Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
-    final keys = prefs
-        .getKeys()
-        .where((k) => k.startsWith('dashboard_cache_$_cacheVersion'));
+    final keys = prefs.getKeys().where(
+      (k) => k.startsWith('dashboard_cache_$_cacheVersion'),
+    );
     for (final key in keys) {
       await prefs.remove(key);
     }
