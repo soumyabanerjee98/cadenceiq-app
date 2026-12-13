@@ -22,6 +22,7 @@ class ActivityProvider extends ChangeNotifier {
   TrainingZone? _zoneFilter;
   TrainingSport? _sportFilter;
   String? _errorMessage;
+  Future<void>? _loadFuture;
 
   LoadState get state => _state;
   String get searchQuery => _searchQuery;
@@ -38,6 +39,27 @@ class ActivityProvider extends ChangeNotifier {
     _zoneFilter = null;
     _sportFilter = null;
     _errorMessage = null;
+    _loadFuture = null;
+  }
+
+  Future<void> ensureLoaded({bool force = false}) {
+    if (!force && _loadFuture != null) {
+      return _loadFuture!;
+    }
+    if (!force &&
+        (_state == LoadState.loaded || _state == LoadState.empty)) {
+      return Future<void>.value();
+    }
+
+    final future = load();
+    if (!force) {
+      _loadFuture = future;
+    }
+    return future.whenComplete(() {
+      if (identical(_loadFuture, future)) {
+        _loadFuture = null;
+      }
+    });
   }
 
   Future<List<Activity>> filter() async {

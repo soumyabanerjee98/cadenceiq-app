@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cadenceiq/core/navigation/app_router.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
+import 'package:cadenceiq/providers/athlete_experience_provider.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/services/repo/auth_repo.dart';
@@ -20,7 +21,6 @@ class DashboardProvider extends ChangeNotifier {
 
   bool _isLoading = false;
   String? _refreshErrorMessage;
-
   UserProfile? user;
   bool get isLoading => _isLoading;
   String? get refreshErrorMessage => _refreshErrorMessage;
@@ -62,6 +62,7 @@ class DashboardProvider extends ChangeNotifier {
         data.activeGoal,
         known: data.activeGoalPresent,
       );
+      ctx.read<AthleteExperienceProvider>().applyCached(data.experience);
       if (profile != null) {
         ctx.read<CreditsProvider>().setBalance(profile.creditBalance);
       }
@@ -72,8 +73,9 @@ class DashboardProvider extends ChangeNotifier {
   Future<void> refresh({
     bool hardRefresh = false,
     bool background = false,
+    BuildContext? context,
   }) async {
-    final ctx = rootNavigatorKey.currentContext;
+    final BuildContext? ctx = context ?? rootNavigatorKey.currentContext;
     if (ctx == null) return;
 
     _refreshErrorMessage = null;
@@ -83,15 +85,16 @@ class DashboardProvider extends ChangeNotifier {
       _isLoading = true;
       notifyListeners();
     } else if (showLoading && background) {
+      // Background refresh with no user: AppLoading already keys off user==null.
       _isLoading = true;
-      notifyListeners();
     }
 
     Future<void> run() async {
+      final forceFetch = hardRefresh || !background || user == null;
       try {
         final ok = await _fetchDashboardData(
           ctx,
-          force: hardRefresh || !background,
+          force: forceFetch,
           swallowErrors: background && user != null,
         );
         if (hardRefresh && !ok) {
@@ -121,31 +124,41 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   Future<bool> _fetchDashboardData(
-    dynamic ctx, {
+    BuildContext ctx, {
     required bool force,
     required bool swallowErrors,
   }) async {
     final profileId = user?.id ?? await LocalStorage.getUserProfileId();
     if (profileId != null && !force) {
       final cached = await DashboardCache.read(profileId);
-      if (DashboardCache.isFresh(
+      final fresh = DashboardCache.isFresh(
         cached?.fetchedAt,
         DashboardCache.defaultTtl,
-      )) {
-        return true;
+      );
+      if (fresh) {
+        if (user == null && cached?.profile != null) {
+          user = cached!.profile;
+          ctx.read<CreditsProvider>().setBalance(user!.creditBalance);
+          notifyListeners();
+        }
+        if (user != null) {
+          unawaited(ctx.read<ActivityProvider>().ensureLoaded());
+          unawaited(ctx.read<GoalProvider>().ensureLoaded());
+          return true;
+        }
       }
     }
 
     final activity = ctx.read<ActivityProvider>();
     final goal = ctx.read<GoalProvider>();
 
-    // Warm Activities tab without blocking dashboard paint.
-    unawaited(activity.load());
+    // Warm Activities and Goals tabs without blocking dashboard paint.
+    unawaited(activity.ensureLoaded());
 
     try {
       final results = await Future.wait<bool>([
         getProfile(saveToCache: true),
-        goal.loadDashboardGoal(saveToCache: true),
+        goal.ensureLoaded(saveActiveToCache: true),
       ]);
       final ok = results.every((e) => e);
       if (profileId != null && ok) {

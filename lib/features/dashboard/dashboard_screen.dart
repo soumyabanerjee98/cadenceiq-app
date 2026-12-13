@@ -22,11 +22,7 @@ import 'package:cadenceiq/models/goal.dart';
 import 'package:cadenceiq/providers/activity_provider.dart';
 import 'package:cadenceiq/providers/goal_provider.dart';
 import 'package:cadenceiq/core/widgets/athlete_experience_card.dart';
-import 'package:cadenceiq/models/athlete_experience.dart';
-import 'package:cadenceiq/services/dashboard_experience_service.dart';
-import 'package:cadenceiq/services/repo/activity_repo.dart';
-import 'package:cadenceiq/store/dashboard_cache.dart';
-import 'package:cadenceiq/store/store.dart';
+import 'package:cadenceiq/providers/athlete_experience_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -57,28 +53,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late final String tagline;
   final _random = Random();
   bool loading = false;
-  AthleteExperience? _experience;
-  final ActivityRepository _repository = ActivityRepository();
-  final DashboardExperienceService _experienceService =
-      DashboardExperienceService();
   final ScrollController _scrollController = ScrollController();
-
-  Future<void> _initExperience() async {
-    final profileId = await LocalStorage.getUserProfileId();
-    if (profileId == null) return;
-
-    final cached = await DashboardCache.read(profileId);
-    if (cached?.experience != null && mounted) {
-      setState(() => _experience = cached!.experience);
-    }
-
-    final experience = await _experienceService.fetchAndCache(
-      profileId: profileId,
-    );
-    if (experience != null && mounted) {
-      setState(() => _experience = experience);
-    }
-  }
 
   String getRandomGoalTagline() {
     return AppStrings.goalTaglines[_random.nextInt(
@@ -87,10 +62,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _navigateToGoal() async {
-    if (_experience != null) {
+    final experienceProvider = context.read<AthleteExperienceProvider>();
+    var experience = experienceProvider.experience;
+    if (experience != null) {
       context.push(
         RoutePaths.createGoal,
-        extra: CreateGoalScreenArgs(experienceLevel: _experience!.level),
+        extra: CreateGoalScreenArgs(experienceLevel: experience.level),
       );
       return;
     }
@@ -98,19 +75,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       loading = true;
     });
-    final profileId = await LocalStorage.getUserProfileId();
-    final experience = profileId != null
-        ? await _experienceService.fetchAndCache(
-            profileId: profileId,
-            force: true,
-          )
-        : null;
+    await experienceProvider.ensureLoaded(force: true);
     setState(() {
       loading = false;
     });
+    experience = experienceProvider.experience;
     if (experience != null) {
       if (mounted) {
-        setState(() => _experience = experience);
         context.push(
           RoutePaths.createGoal,
           extra: CreateGoalScreenArgs(experienceLevel: experience.level),
@@ -137,8 +108,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       TabScrollRegistry.dashboard,
       _scrollToTop,
     );
-    dashboard.refresh(background: true);
-    _initExperience();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.microtask(() {
+        if (!mounted) return;
+        dashboard.refresh(
+          background: dashboard.user != null,
+          context: context,
+        );
+      });
+    });
+    context.read<AthleteExperienceProvider>().ensureLoaded();
   }
 
   void _scrollToTop() {
@@ -161,6 +140,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     dashboard = context.watch<DashboardProvider>();
     goal = context.watch<GoalProvider>();
+    final experience = context.watch<AthleteExperienceProvider>().experience;
     final settings = context.watch<SettingsProvider>();
     final credits = context.watch<CreditsProvider>();
     final padding = Responsive.horizontalPadding(context);
@@ -274,9 +254,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     action: () => context.push(RoutePaths.connectStrava),
                     actionText: "Connect",
                   ),
-                if (_experience != null && goal.activeGoal == null) ...[
+                if (experience != null && goal.activeGoal == null) ...[
                   AthleteExperienceCard(
-                    experience: _experience!,
+                    experience: experience,
                     compact: true,
                   ),
                   const SizedBox(height: 12),

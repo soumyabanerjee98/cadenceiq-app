@@ -47,6 +47,10 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
       TabScrollRegistry.activities,
       _scrollToTop,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ActivityProvider>().ensureLoaded();
+    });
   }
 
   void _scrollToTop() {
@@ -90,7 +94,8 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
               pinned: true,
               delegate: ActivitiesHeaderDelegate(dashboard: dashboard),
             ),
-            if (activity.state == LoadState.loading)
+            if (activity.state == LoadState.loading ||
+                activity.state == LoadState.initial)
               const SliverFillRemaining(child: SkeletonList())
             else if (activity.state == LoadState.error)
               SliverFillRemaining(

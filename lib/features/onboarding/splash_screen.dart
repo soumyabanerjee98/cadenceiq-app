@@ -73,10 +73,15 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     if (completed == true) {
       if (profile != null) {
-        await context.read<DashboardProvider>().hydrateFromCache(
+        final dashboard = context.read<DashboardProvider>();
+        await dashboard.hydrateFromCache(
           profile,
           context: context,
         );
+        if (!mounted) return;
+        if (dashboard.user == null) {
+          await dashboard.refresh(hardRefresh: true, context: context);
+        }
         if (!mounted) return;
         context.go(RoutePaths.dashboard);
       } else {

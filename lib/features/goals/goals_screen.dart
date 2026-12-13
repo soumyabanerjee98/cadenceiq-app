@@ -11,7 +11,7 @@ import 'package:cadenceiq/features/goals/create_goal_screen.dart';
 import 'package:cadenceiq/features/goals/goal_detail_screen.dart';
 import 'package:cadenceiq/core/widgets/athlete_experience_card.dart';
 import 'package:cadenceiq/models/athlete_experience.dart';
-import 'package:cadenceiq/services/repo/activity_repo.dart';
+import 'package:cadenceiq/providers/athlete_experience_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -32,39 +32,32 @@ class _GoalsScreenState extends State<GoalsScreen>
   late GoalProvider goal;
   late TabController _tabController;
   bool loading = false;
-  AthleteExperience? _experience;
-  final ActivityRepository _repository = ActivityRepository();
   final ScrollController _scrollController = ScrollController();
 
-  Future<void> _loadExperience() async {
-    final res = await _repository.fetchExperienceLevel();
-    if (res.response != null && mounted) {
-      setState(() {
-        _experience = AthleteExperience.fromJson(
-          res.response as Map<String, dynamic>,
-        );
-      });
-    }
-  }
-
   Future<void> _navigateToGoal() async {
+    final experienceProvider = context.read<AthleteExperienceProvider>();
+    var experience = experienceProvider.experience;
+    if (experience != null) {
+      context.push(
+        RoutePaths.createGoal,
+        extra: CreateGoalScreenArgs(experienceLevel: experience.level),
+      );
+      return;
+    }
+
     setState(() {
       loading = true;
     });
-    final res = await _repository.fetchExperienceLevel();
+    await experienceProvider.ensureLoaded(force: true);
     setState(() {
       loading = false;
     });
-    if (res.response != null) {
-      final experience = AthleteExperience.fromJson(
-        res.response as Map<String, dynamic>,
-      );
-      final level = experience.level;
+    experience = experienceProvider.experience;
+    if (experience != null) {
       if (mounted) {
-        setState(() => _experience = experience);
         context.push(
           RoutePaths.createGoal,
-          extra: CreateGoalScreenArgs(experienceLevel: level),
+          extra: CreateGoalScreenArgs(experienceLevel: experience.level),
         );
       }
       return;
@@ -72,7 +65,7 @@ class _GoalsScreenState extends State<GoalsScreen>
     if (!mounted) return;
     AppSnackbar.show(
       context,
-      message: res.error?.errorMessage ?? "Something went wrong! Try again",
+      message: 'Something went wrong! Try again',
       status: SnackbarStatus.error,
     );
   }
@@ -86,11 +79,10 @@ class _GoalsScreenState extends State<GoalsScreen>
       TabScrollRegistry.goals,
       _scrollToTop,
     );
-    _loadExperience();
+    context.read<AthleteExperienceProvider>().ensureLoaded();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (goal.pastGoals.isEmpty && !goal.isLoading) {
-        goal.load();
-      }
+      if (!mounted) return;
+      context.read<GoalProvider>().ensureLoaded();
     });
   }
 
@@ -114,9 +106,10 @@ class _GoalsScreenState extends State<GoalsScreen>
   @override
   Widget build(BuildContext context) {
     goal = context.watch<GoalProvider>();
+    final experience = context.watch<AthleteExperienceProvider>().experience;
     final padding = Responsive.horizontalPadding(context);
 
-    if (goal.isLoading && goal.activeGoal == null && goal.pastGoals.isEmpty) {
+    if (!goal.goalsLoadComplete) {
       return const Scaffold(body: SkeletonList());
     }
 
@@ -160,7 +153,7 @@ class _GoalsScreenState extends State<GoalsScreen>
                 body: TabBarView(
                   controller: _tabController,
                   children: [
-                    _GoalDetails(goal: goal.activeGoal, experience: _experience),
+                    _GoalDetails(goal: goal.activeGoal, experience: experience),
                     _GoalList(goals: goal.pastGoals, padding: padding),
                   ],
                 ),

@@ -30,6 +30,8 @@ class GoalProvider extends ChangeNotifier {
   PlanInsight? _insight;
   Goal? _active;
   List<Goal> _past = [];
+  bool _goalsLoadComplete = false;
+  Future<bool>? _loadFuture;
 
   bool get isGenerating => _isGenerating;
   bool get isLoading => _isLoading;
@@ -41,6 +43,7 @@ class GoalProvider extends ChangeNotifier {
   TrainingTarget? get target => _target;
   PlanInsight? get insight => _insight;
   List<Goal> get pastGoals => _past;
+  bool get goalsLoadComplete => _goalsLoadComplete;
 
   Goal? getById(String id) => (_active != null ? [_active, ..._past] : _past)
       .firstWhereOrNull((e) => e?.id == id);
@@ -63,13 +66,51 @@ class GoalProvider extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    await getCurrentGoal();
-    await getPastGoals();
+    _isLoading = true;
     notifyListeners();
+    try {
+      await ensureLoaded(force: true);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
-  Future<bool> loadDashboardGoal({bool saveToCache = false}) async {
-    return getCurrentGoal(silent: true, saveToCache: saveToCache);
+  Future<bool> loadDashboardGoal({bool saveToCache = false}) {
+    return ensureLoaded(saveActiveToCache: saveToCache);
+  }
+
+  Future<bool> ensureLoaded({
+    bool force = false,
+    bool saveActiveToCache = false,
+  }) {
+    if (!force && _loadFuture != null) {
+      return _loadFuture!;
+    }
+    if (!force && _goalsLoadComplete) {
+      return Future<bool>.value(true);
+    }
+
+    final future = _fetchGoals(saveActiveToCache: saveActiveToCache);
+    if (!force) {
+      _loadFuture = future;
+    }
+    return future.whenComplete(() {
+      if (identical(_loadFuture, future)) {
+        _loadFuture = null;
+      }
+    });
+  }
+
+  Future<bool> _fetchGoals({required bool saveActiveToCache}) async {
+    final ok = await getCurrentGoal(
+      silent: true,
+      saveToCache: saveActiveToCache,
+    );
+    await getPastGoals(silent: true);
+    _goalsLoadComplete = true;
+    notifyListeners();
+    return ok;
   }
 
   void applyCachedActiveGoal(Goal? goal, {bool? known}) {
@@ -94,6 +135,8 @@ class GoalProvider extends ChangeNotifier {
     _target = null;
     _insight = null;
     _past = [];
+    _goalsLoadComplete = false;
+    _loadFuture = null;
   }
 
   Future<bool> buildPlan({
@@ -296,9 +339,11 @@ class GoalProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getPastGoals() async {
-    _isLoading = true;
-    notifyListeners();
+  Future<void> getPastGoals({bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      notifyListeners();
+    }
     try {
       final res = await _repository.getPastGoals();
       if (res.response != null) {
@@ -307,8 +352,12 @@ class GoalProvider extends ChangeNotifier {
         _errorMessage = res.error?.errorMessage;
       }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!silent) {
+        _isLoading = false;
+        notifyListeners();
+      } else {
+        notifyListeners();
+      }
     }
   }
 

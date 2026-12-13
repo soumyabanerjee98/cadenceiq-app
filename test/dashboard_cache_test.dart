@@ -1,4 +1,6 @@
+import 'package:cadenceiq/models/athlete_experience.dart';
 import 'package:cadenceiq/models/goal.dart';
+import 'package:cadenceiq/models/sport.dart';
 import 'package:cadenceiq/models/user_profile.dart';
 import 'package:cadenceiq/store/dashboard_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +65,33 @@ void main() {
       );
       await DashboardCache.clearForProfile(profileId);
       expect(await DashboardCache.read(profileId), isNull);
+    });
+
+    test('round-trips athlete experience', () async {
+      const experienceJson = {
+        'level': 'intermediate',
+        'score': 72,
+        'bySport': {
+          'running': {'sessions': 12, 'avgWeeklyDistance': 35},
+        },
+      };
+
+      await DashboardCache.write(
+        profileId: profileId,
+        experienceJson: experienceJson,
+        fetchedAt: DateTime.now(),
+      );
+
+      final data = await DashboardCache.read(profileId);
+      expect(data, isNotNull);
+      final experience = data!.experience;
+      expect(experience, isNotNull);
+      expect(experience!.level, ExperienceLevel.intermediate);
+      expect(experience.score, 72);
+      expect(
+        experience.bySport[TrainingSport.running]?.sessions,
+        12,
+      );
     });
 
     test('merge write keeps prior fields', () async {
