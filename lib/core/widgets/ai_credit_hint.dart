@@ -1,4 +1,5 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AiCreditHint extends StatelessWidget {
@@ -15,16 +16,29 @@ class AiCreditHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: AppColors.textSecondaryOf(context),
+    );
     final suffix = cachedGenerationHint
         ? ' (first generation only; cached results are free).'
         : '.';
+
     return Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Text(
-        'Uses $cost credits$suffix',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: AppColors.textSecondaryOf(context),
-        ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 4,
+        runSpacing: 2,
+        children: [
+          Text('Uses', style: textStyle),
+          CreditAmount(
+            count: cost,
+            style: textStyle,
+            iconSize: 14,
+            gap: 3,
+          ),
+          Text(suffix, style: textStyle),
+        ],
       ),
     );
   }

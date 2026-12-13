@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:lottie/lottie.dart';
 
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
+
 import '../theme/app_colors.dart';
 
 class GradientTranslation extends GradientTransform {
@@ -30,6 +32,7 @@ class PrimaryButton extends StatefulWidget {
     this.paddingDisable = false,
     this.danger = false,
     this.ai = false,
+    this.credits = false,
   });
 
   final String label;
@@ -41,6 +44,7 @@ class PrimaryButton extends StatefulWidget {
   final bool paddingDisable;
   final bool danger;
   final bool ai;
+  final bool credits;
 
   @override
   State<PrimaryButton> createState() => _PrimaryButtonState();
@@ -87,14 +91,17 @@ class _PrimaryButtonState extends State<PrimaryButton>
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = widget.credits ? AppColors.credits : AppColors.ai;
+    final showAccentLoader = widget.ai || widget.credits;
+
     final child = widget.isLoading
         ? SizedBox(
             height: 22,
             width: 22,
-            child: widget.ai
+            child: showAccentLoader
                 ? ColorFiltered(
                     colorFilter: ColorFilter.mode(
-                      AppColors.ai,
+                      accentColor,
                       BlendMode.srcIn,
                     ),
                     child: Transform.scale(
@@ -121,6 +128,9 @@ class _PrimaryButtonState extends State<PrimaryButton>
             children: [
               if (widget.icon != null) ...[
                 Icon(widget.icon, size: 20),
+                const SizedBox(width: 8),
+              ] else if (widget.credits) ...[
+                Icon(CreditCoin.icon, size: 20),
                 const SizedBox(width: 8),
               ] else if (widget.ai) ...[
                 Icon(Icons.auto_awesome, size: 20),
@@ -153,6 +163,8 @@ class _PrimaryButtonState extends State<PrimaryButton>
             ? null
             : widget.danger
             ? WidgetStatePropertyAll(AppColors.error)
+            : widget.credits
+            ? WidgetStatePropertyAll(AppColors.credits)
             : widget.ai
             ? WidgetStatePropertyAll(AppColors.ai)
             : null,

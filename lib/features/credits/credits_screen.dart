@@ -1,10 +1,10 @@
 import 'package:cadenceiq/core/theme/app_colors.dart';
-import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
 import 'package:cadenceiq/core/widgets/loading.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 import 'package:cadenceiq/core/widgets/primary_button.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/models/credits.dart';
@@ -77,7 +77,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
               child: PrimaryButton(
                 label: 'Continue to payment',
                 icon: Icons.shopping_cart_outlined,
-                ai: true,
+                credits: true,
                 isLoading: credits.isPurchasing,
                 onPressed:
                     credits.isPurchasing || selectedPackId == null
@@ -98,18 +98,13 @@ class _CreditsScreenState extends State<CreditsScreen> {
                   children: [
                     Card(
                       child: ListTile(
-                        leading: Icon(Icons.auto_awesome, color: AppColors.ai),
+                        leading: const CreditCoinIcon(size: 28),
                         title: const Text('Current balance'),
-                        trailing: Text(
-                          credits.balance.humanizedCount(),
+                        trailing: CreditAmount(
+                          count: credits.balance,
+                          iconSize: 22,
                           style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.ai,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -191,10 +186,11 @@ class _PackColumnCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = selected ? AppColors.ai : AppColors.borderOf(context);
+    final borderColor =
+        selected ? AppColors.credits : AppColors.borderOf(context);
     final borderWidth = selected ? 2.0 : 1.0;
     final background = selected
-        ? AppColors.ai.withValues(alpha: 0.08)
+        ? AppColors.creditsMuted
         : Theme.of(context).cardColor;
 
     return Material(
@@ -219,18 +215,11 @@ class _PackColumnCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                pack.credits.humanizedCount(),
+              CreditAmount(
+                count: pack.credits,
+                iconSize: 20,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.ai : null,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              Text(
-                'credits',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(height: 12),
@@ -257,7 +246,11 @@ class _PurchaseTile extends StatelessWidget {
     final date = DateFormat.yMMMd().format(purchase.createdAt);
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text('${purchase.credits.humanizedCount()} credits'),
+      title: CreditAmount(
+        count: purchase.credits,
+        style: Theme.of(context).textTheme.titleMedium,
+        tintAmount: false,
+      ),
       subtitle: Text('$date · ${purchase.status}'),
       trailing: Text(
         CreditPack(

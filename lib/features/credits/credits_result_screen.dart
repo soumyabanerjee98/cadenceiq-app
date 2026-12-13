@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
-import 'package:cadenceiq/core/utils/num_x.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 
 class CreditsResultScreen extends StatefulWidget {
   const CreditsResultScreen({
@@ -92,14 +92,31 @@ class _CreditsResultScreenState extends State<CreditsResultScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              Text(
-                widget.success
-                    ? pendingMessage
-                        ? 'Payment received. Credits may take a moment to appear.'
-                        : 'Your balance is ${credits.balance.humanizedCount()} credits.'
-                    : 'No charges were made.',
-                textAlign: TextAlign.center,
-              ),
+              if (widget.success && !pendingMessage)
+                Text.rich(
+                  TextSpan(
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    children: [
+                      const TextSpan(text: 'Your balance is '),
+                      creditAmountInlineSpan(
+                        context: context,
+                        count: credits.balance,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                )
+              else
+                Text(
+                  widget.success
+                      ? 'Payment received. Credits may take a moment to appear.'
+                      : 'No charges were made.',
+                  textAlign: TextAlign.center,
+                ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _dismissResult,

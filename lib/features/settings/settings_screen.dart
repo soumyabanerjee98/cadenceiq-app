@@ -10,11 +10,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/utils/app_animations.dart';
-import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/constants/route_paths.dart';
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/providers/auth_provider.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/providers/settings_provider.dart';
 import 'package:cadenceiq/providers/tab_scroll_registry.dart';
@@ -122,10 +122,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onTap: () => context.push(RoutePaths.profile),
           ),
           _SettingsTile(
-            icon: Icons.auto_awesome,
+            icon: CreditCoin.icon,
             title: 'Credits',
-            subtitle:
-                '${credits.balance.humanizedCount()} credits available',
+            subtitleWidget: Row(
+              children: [
+                CreditAmount(
+                  count: credits.balance,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  iconSize: 14,
+                  tintAmount: false,
+                ),
+                Text(
+                  ' available',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondaryOf(context),
+                  ),
+                ),
+              ],
+            ),
             onTap: () => context.push(RoutePaths.credits),
           ),
           // const SizedBox(height: 16),
@@ -300,6 +314,7 @@ class _SettingsTile extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
     this.subTitleStyle,
     this.onTap,
   });
@@ -307,6 +322,7 @@ class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+  final Widget? subtitleWidget;
   final TextStyle? subTitleStyle;
   final VoidCallback? onTap;
 
@@ -317,9 +333,10 @@ class _SettingsTile extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: AppColors.textSecondaryOf(context)),
         title: Text(title),
-        subtitle: subtitle != null
-            ? Text(subtitle!, style: subTitleStyle)
-            : null,
+        subtitle: subtitleWidget ??
+            (subtitle != null
+                ? Text(subtitle!, style: subTitleStyle)
+                : null),
         trailing: onTap != null
             ? const Icon(Icons.chevron_right, size: 20)
             : null,

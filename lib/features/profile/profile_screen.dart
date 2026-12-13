@@ -5,12 +5,12 @@ import 'package:provider/provider.dart';
 
 import 'package:cadenceiq/core/theme/app_colors.dart';
 import 'package:cadenceiq/core/utils/formatters.dart';
-import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/string_x.dart';
 import 'package:cadenceiq/core/utils/responsive.dart';
 import 'package:cadenceiq/core/widgets/better_network_image.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
 import 'package:cadenceiq/core/widgets/cadence_app_bar.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 import 'package:cadenceiq/core/widgets/metric_card.dart';
 import 'package:cadenceiq/core/widgets/safe_page.dart';
 import 'package:cadenceiq/models/sport.dart';
@@ -91,15 +91,11 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Center(
-              child: TextButton.icon(
+              child: TextButton(
                 onPressed: () => context.push(RoutePaths.credits),
-                icon: Icon(Icons.auto_awesome, color: AppColors.ai, size: 20),
-                label: Text(
-                  '${credits.balance.humanizedCount()} credits',
-                  style: TextStyle(
-                    color: AppColors.ai,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: CreditAmount(
+                  count: credits.balance,
+                  iconSize: 20,
                 ),
               ),
             ),

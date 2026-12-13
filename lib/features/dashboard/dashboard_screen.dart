@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
 import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/providers/credits_provider.dart';
 import 'package:cadenceiq/core/widgets/ai_insight_card.dart';
@@ -10,7 +11,6 @@ import 'package:cadenceiq/models/activity.dart';
 import 'package:collection/collection.dart';
 
 import 'package:cadenceiq/core/utils/date.dart';
-import 'package:cadenceiq/core/utils/num_x.dart';
 import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/widgets/better_network_image.dart';
 import 'package:cadenceiq/core/widgets/bottom_padding.dart';
@@ -204,13 +204,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   TextButton(
                     onPressed: () => context.push(RoutePaths.credits),
-                    child: Text(
-                      '${credits.balance.humanizedCount()} credits',
-                      style: TextStyle(
-                        color: AppColors.ai,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: CreditAmount(count: credits.balance),
                   ),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,

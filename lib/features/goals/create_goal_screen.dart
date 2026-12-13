@@ -5,6 +5,7 @@ import 'package:cadenceiq/core/utils/snackbar.dart';
 import 'package:cadenceiq/core/utils/insufficient_credits.dart';
 import 'package:cadenceiq/core/widgets/ai_action_button.dart';
 import 'package:cadenceiq/core/widgets/ai_credit_hint.dart';
+import 'package:cadenceiq/core/widgets/credit_coin.dart';
 import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/core/widgets/plan_insight_card.dart';
 import 'package:cadenceiq/core/widgets/text_form_field.dart';
@@ -404,11 +405,13 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                   ),
                   children: [
                     const TextSpan(text: 'Balance: '),
-                    TextSpan(
-                      text: balance.humanizedCount(),
-                      style: const TextStyle(color: AppColors.ai),
+                    creditAmountInlineSpan(
+                      context: dialogContext,
+                      count: balance,
+                      style: Theme.of(dialogContext).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const TextSpan(text: ' credits.'),
+                    const TextSpan(text: '.'),
                   ],
                 ),
               ),
@@ -421,11 +424,18 @@ class _CreateGoalScreenState extends State<CreateGoalScreen> {
                   ),
                   children: [
                     const TextSpan(text: 'Uses '),
-                    TextSpan(
-                      text: '$cost',
-                      style: const TextStyle(color: AppColors.error),
+                    creditAmountInlineSpan(
+                      context: dialogContext,
+                      count: cost,
+                      style: Theme.of(dialogContext).textTheme.bodyLarge
+                          ?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.error,
+                          ),
+                      tintAmount: false,
+                      iconColor: AppColors.credits,
                     ),
-                    const TextSpan(text: ' credits.'),
+                    const TextSpan(text: '.'),
                   ],
                 ),
               ),
