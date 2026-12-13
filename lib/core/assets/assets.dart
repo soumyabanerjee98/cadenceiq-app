@@ -2,6 +2,8 @@ class AppImages {
   static const base = 'assets/images';
 
   static const logoIcon = '$base/cadenceiq-logo-icon.svg';
+  /// PNG app icon for Razorpay checkout (`image` supports base64 or HTTPS).
+  static const checkoutLogoPng = '$base/play_store_512.png';
   static const googleIcon = '$base/google-logo-icon.svg';
   static const facebookIcon = '$base/facebook-logo-icon.svg';
   static const appleIcon = '$base/apple-logo-icon.svg';

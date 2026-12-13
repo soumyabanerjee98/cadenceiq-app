@@ -1,6 +1,11 @@
 import 'dart:async';
 
+import 'package:cadenceiq/core/constants/app_identity.dart';
 import 'package:cadenceiq/models/credits.dart';
+import 'package:cadenceiq/services/razorpay_checkout_app_info.dart';
+import 'package:cadenceiq/services/razorpay_checkout_image.dart';
+import 'package:cadenceiq/services/razorpay_checkout_theme.dart';
+import 'package:flutter/widgets.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class RazorpayCheckoutCancelled implements Exception {
@@ -22,7 +27,8 @@ class RazorpayCheckoutService {
   Future<PaymentSuccessResponse> openCheckout({
     required CreditCheckoutResult checkout,
     required String prefillEmail,
-  }) {
+    required Brightness brightness,
+  }) async {
     _dispose();
     _razorpay = Razorpay();
     _completer = Completer<PaymentSuccessResponse>();
@@ -40,9 +46,7 @@ class RazorpayCheckoutService {
         _completer!.completeError(const RazorpayCheckoutCancelled());
       } else {
         _completer!.completeError(
-          RazorpayCheckoutException(
-            response.message ?? 'Payment failed',
-          ),
+          RazorpayCheckoutException(response.message ?? 'Payment failed'),
         );
       }
       _dispose();
@@ -51,14 +55,19 @@ class RazorpayCheckoutService {
     _razorpay!.on(Razorpay.EVENT_PAYMENT_SUCCESS, onSuccess);
     _razorpay!.on(Razorpay.EVENT_PAYMENT_ERROR, onError);
 
+    final logoBase64 = await RazorpayCheckoutImage.checkoutLogoBase64();
+    final notes = await RazorpayCheckoutAppInfo.checkoutNotes();
     final options = <String, dynamic>{
       'key': checkout.keyId,
       'amount': checkout.amount,
       'currency': checkout.currency,
       'order_id': checkout.razorpayOrderId,
-      'name': 'CadenceIQ',
+      'name': AppIdentity.displayName,
+      'notes': notes,
       if (prefillEmail.isNotEmpty)
         'prefill': <String, dynamic>{'email': prefillEmail},
+      if (logoBase64 != null) 'image': logoBase64,
+      'theme': RazorpayCheckoutTheme.themeOptionsFor(brightness),
     };
 
     _razorpay!.open(options);

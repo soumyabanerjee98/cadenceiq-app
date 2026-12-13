@@ -92,7 +92,7 @@ class _PrimaryButtonState extends State<PrimaryButton>
   @override
   Widget build(BuildContext context) {
     final accentColor = widget.credits ? AppColors.credits : AppColors.ai;
-    final showAccentLoader = widget.ai || widget.credits;
+    final showAccentLoader = widget.ai;
 
     final child = widget.isLoading
         ? SizedBox(
@@ -100,10 +100,7 @@ class _PrimaryButtonState extends State<PrimaryButton>
             width: 22,
             child: showAccentLoader
                 ? ColorFiltered(
-                    colorFilter: ColorFilter.mode(
-                      accentColor,
-                      BlendMode.srcIn,
-                    ),
+                    colorFilter: ColorFilter.mode(accentColor, BlendMode.srcIn),
                     child: Transform.scale(
                       scale: 2.0,
                       child: Lottie.asset(

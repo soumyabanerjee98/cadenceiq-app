@@ -5,6 +5,7 @@ import 'package:cadenceiq/models/credits.dart';
 import 'package:cadenceiq/services/razorpay_checkout_service.dart';
 import 'package:cadenceiq/services/repo/credits_repo.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
@@ -238,6 +239,7 @@ class CreditsProvider extends ChangeNotifier {
   Future<bool> purchasePack(
     String packId, {
     required String prefillEmail,
+    required Brightness brightness,
   }) async {
     _isPurchasing = true;
     _errorMessage = null;
@@ -271,6 +273,7 @@ class CreditsProvider extends ChangeNotifier {
           final payment = await _razorpayCheckout.openCheckout(
             checkout: checkout,
             prefillEmail: prefillEmail,
+            brightness: brightness,
           );
           final outcome = await _confirmPurchaseAfterRazorpaySuccess(
             checkout: checkout,

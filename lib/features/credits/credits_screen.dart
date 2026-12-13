@@ -51,7 +51,11 @@ class _CreditsScreenState extends State<CreditsScreen> {
 
     final email =
         context.read<DashboardProvider>().user?.email ?? '';
-    final ok = await credits.purchasePack(packId, prefillEmail: email);
+    final ok = await credits.purchasePack(
+      packId,
+      prefillEmail: email,
+      brightness: Theme.of(context).brightness,
+    );
     if (!mounted) return;
     if (!ok && credits.errorMessage != null) {
       AppSnackbar.show(
